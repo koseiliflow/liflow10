@@ -1235,6 +1235,17 @@ $("#nextWeek").onclick=()=>{selectedDate=shiftDate(selectedDate,7);saveData();re
 $("#thisWeek").onclick=()=>{selectedDate=new Date(today);saveData();renderWeek()};
 function switchView(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("show",v.id===name));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("#pageTitle").textContent=({home:"今日も、いい一日に。",tasks:"タスクを整理する。",day:"時間を、デザインする。",month:"先の予定まで見渡す。",focus:"目の前のことに、集中する。"})[name];if(name==="day")setScheduleMode(scheduleMode)}
 $$(".nav button").forEach(b=>b.onclick=()=>switchView(b.dataset.view));$$("[data-go]").forEach(b=>b.onclick=()=>switchView(b.dataset.go));
+let homeScrollCompact=false;
+function updateHomeScrollState(){
+ const home=document.getElementById("home");
+ const compact=!!home?.classList.contains("show")&&window.scrollY>48;
+ if(compact!==homeScrollCompact){
+  homeScrollCompact=compact;
+  home?.querySelector(".home-header-card")?.classList.toggle("is-compact",compact);
+  document.querySelector("main")?.classList.toggle("home-header-compact",compact);
+ }
+}
+window.addEventListener("scroll",updateHomeScrollState,{passive:true});
 let selectedHomeDate=new Date(today);
 function renderHome(){
  const dateKey=key(selectedHomeDate);
@@ -2310,6 +2321,50 @@ main:has(#home.show) .settings-trigger{width:46px;height:46px;background:#e4f3f0
     border-radius:0 0 30px 30px;border-top:0;
   }
   #home.show .home-agenda-wrap{padding:0 18px}
+}
+
+
+/* Collapsing sticky home header while the agenda/task area scrolls */
+#home.show .home-header-card{
+ position:sticky;top:0;z-index:35;
+ transform-origin:top center;
+ transition:padding .24s ease,box-shadow .24s ease,border-radius .24s ease,background .24s ease;
+}
+#home.show .home-header-card .home-summary,
+#home.show .home-header-card .home-calendar-card{
+ transition:padding .24s ease,gap .24s ease;
+}
+#home.show .home-header-card .home-summary-icon,
+#home.show .home-header-card .home-date{
+ transition:width .24s ease,height .24s ease,flex-basis .24s ease,font-size .24s ease;
+}
+#home.show .home-header-card.is-compact{
+ padding:8px 18px 9px!important;margin-bottom:14px!important;
+ border-radius:0 0 22px 22px!important;
+ box-shadow:0 8px 24px rgba(50,72,96,.10)!important;
+ background:rgba(255,255,255,.97)!important;
+}
+#home.show .home-header-card.is-compact .home-summary{padding:4px 0 7px!important;gap:14px}
+#home.show .home-header-card.is-compact .home-summary-icon{width:34px;height:34px;flex-basis:34px}
+#home.show .home-header-card.is-compact .home-summary-icon svg{width:24px;height:24px}
+#home.show .home-header-card.is-compact .home-check-icon svg{width:22px;height:22px}
+#home.show .home-header-card.is-compact .home-summary-item{gap:9px}
+#home.show .home-header-card.is-compact .home-summary-item strong{font-size:22px}
+#home.show .home-header-card.is-compact .home-calendar-card{padding:0!important}
+#home.show .home-header-card.is-compact .home-weekdays{display:none}
+#home.show .home-header-card.is-compact .home-date{width:34px;height:34px;font-size:16px}
+#home.show .home-header-card.is-compact .home-date i{bottom:-3px;width:5px;height:5px}
+@media(max-width:600px){
+ #home.show .home-header-card{top:0}
+ #home.show .home-header-card.is-compact{padding:calc(8px + env(safe-area-inset-top)) 12px 8px!important;margin-bottom:12px!important}
+ #home.show .home-header-card.is-compact .home-summary{padding:0 0 5px!important}
+ #home.show .home-header-card.is-compact .home-summary-item strong{font-size:20px}
+ #home.show .home-header-card.is-compact .home-summary-icon{width:30px;height:30px;flex-basis:30px}
+ #home.show .home-header-card.is-compact .home-date{width:31px;height:31px;font-size:15px}
+ #home.show .home-header-card.is-compact .home-weekdays{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ #home.show .home-header-card,#home.show .home-header-card *{transition:none!important}
 }
 
 </style>
