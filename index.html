@@ -1241,7 +1241,7 @@ function renderHome(){
  const sec=sessions.filter(x=>x.date===dateKey).reduce((a,x)=>a+(Number(x.seconds)||0),0);
  $("#homeStudy").textContent=sec>=3600?(`${Math.floor(sec/3600)}時間${Math.floor(sec%3600/60)}分`):(`${Math.floor(sec/60)}分`);
  const planned=tasks.filter(t=>t.plannedDate===dateKey);
- const due=tasks.filter(t=>t.dueDate===dateKey&&!t.done&&!planned.some(p=>String(p.id)===String(t.id)));
+ const due=tasks.filter(t=>t.dueDate&&t.dueDate<=dateKey&&!t.done&&!planned.some(p=>String(p.id)===String(t.id)));
  const todayTasks=[...planned,...due],done=todayTasks.filter(t=>t.done).length;
  $("#homeDone").textContent=`${done}/${todayTasks.length}`;
  $("#homePct").textContent=`${todayTasks.length?Math.round(done/todayTasks.length*100):0}% 完了`;
