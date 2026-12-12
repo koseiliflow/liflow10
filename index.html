@@ -2274,4 +2274,42 @@ main:has(#home.show) .settings-trigger{width:46px;height:46px;background:#e4f3f0
   .home-fab{bottom:calc(105px + env(safe-area-inset-bottom));width:68px;height:68px}
 }
 
+
+/* Full-bleed home header: edge-to-edge horizontally and flush to screen top */
+@media(max-width:600px){
+  main:has(#home.show){padding:0 0 calc(112px + env(safe-area-inset-bottom))}
+  main:has(#home.show) .top{
+    position:absolute;z-index:45;top:calc(env(safe-area-inset-top) + 10px);
+    right:16px;left:auto;width:auto;margin:0;padding:0;
+    min-height:0;pointer-events:none;
+  }
+  main:has(#home.show) .top .account-tools{pointer-events:auto}
+  main:has(#home.show) .top .settings-trigger{
+    width:44px;height:44px;background:rgba(228,243,240,.92);
+    border:0;box-shadow:none;
+  }
+  #home.show{width:100%;max-width:none;margin:0;padding:0 0 18px;min-height:100dvh}
+  #home.show .home-header-card{
+    width:100%;max-width:none;margin:0 0 28px;
+    padding:calc(66px + env(safe-area-inset-top)) 18px 18px;
+    border:0;border-bottom:1px solid rgba(226,234,240,.8);
+    border-radius:0 0 30px 30px;
+    box-shadow:0 12px 34px rgba(67,93,117,.055);
+    background:rgba(255,255,255,.94);
+  }
+  #home.show .home-header-card .home-summary{padding:16px 0 20px}
+  #home.show .home-header-card .home-calendar-card{padding:8px 0 3px}
+  #home.show .home-agenda-wrap{padding:0 14px}
+  #home.show .home-fab{right:25px}
+}
+@media(min-width:601px){
+  main:has(#home.show){padding-top:0}
+  #home.show .home-header-card{
+    width:calc(100% + 2 * clamp(18px,3vw,44px));max-width:none;
+    margin:0 calc(-1 * clamp(18px,3vw,44px)) 32px;
+    border-radius:0 0 30px 30px;border-top:0;
+  }
+  #home.show .home-agenda-wrap{padding:0 18px}
+}
+
 </style>
