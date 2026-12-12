@@ -584,16 +584,16 @@ main{flex:1;min-width:0;padding:32px clamp(18px,4vw,54px);max-width:1600px;margi
 <main>
 <header class="top"><div><div class="eyebrow liflow-top-logo">Liflow<span>.</span></div><h1 id="pageTitle">今日も、いい一日に。</h1></div><div class="account-tools"><span class="account-email" id="accountEmail"></span><span class="sync-state" id="syncState"></span><button class="btn light small" id="enablePushBtn" type="button">通知を有効にする</button><button class="btn ghost small" id="logoutBtn" type="button">ログアウト</button><button class="settings-trigger" id="openSettings" type="button" aria-label="設定を開く" title="設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Z"/><path d="m19.4 15 .05.05a1.8 1.8 0 0 1-2.55 2.55l-.05-.05a1.8 1.8 0 0 0-3.07 1.27v.15a1.8 1.8 0 0 1-3.6 0v-.08a1.8 1.8 0 0 0-3.07-1.27l-.05.05a1.8 1.8 0 1 1-2.55-2.55l.05-.05a1.8 1.8 0 0 0-1.27-3.07h-.15a1.8 1.8 0 0 1 0-3.6h.08a1.8 1.8 0 0 0 1.27-3.07l-.05-.05a1.8 1.8 0 1 1 2.55-2.55l.05.05a1.8 1.8 0 0 0 3.07-1.27v-.15a1.8 1.8 0 0 1 3.6 0v.08a1.8 1.8 0 0 0 3.07 1.27l.05-.05a1.8 1.8 0 1 1 2.55 2.55l-.05.05a1.8 1.8 0 0 0 1.27 3.07h.15a1.8 1.8 0 0 1 0 3.6h-.08A1.8 1.8 0 0 0 19.4 15Z"/></svg></button><div class="datepill" id="todayLabel"></div></div></header>
 <section id="home" class="view show">
-<div class="stats">
-<div class="stat"><small>今日のタスク完了</small><strong id="homeDone">0/0</strong><em id="homePct">0% 完了</em><div class="home-progress-track" aria-hidden="true"><span id="homeProgressBar"></span></div></div>
-<div class="stat"><small>今日の予定</small><strong id="homeEvents">0</strong><em>スケジュール</em></div>
-<div class="stat"><small>今日の作業時間</small><strong id="homeStudy">0分</strong><em>記録済み</em></div>
+<div class="home-summary">
+  <div class="home-summary-item"><span class="home-summary-icon home-check-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg></span><div><strong id="homeDone">0/0</strong><small id="homePct">0% 完了</small></div></div>
+  <span class="home-summary-divider"></span>
+  <div class="home-summary-item"><span class="home-summary-icon home-clock-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg></span><div><strong id="homeStudy">0分</strong><small>今日の学習時間</small></div></div>
+  <span id="homeEvents" hidden>0</span><span id="homeProgressBar" hidden></span>
 </div>
-<div class="home-quick-actions" aria-label="クイックアクション"><button type="button" class="home-quick-action" id="homeAddTask"><span class="quick-action-icon">＋</span><span><b>タスクを追加</b><small>やることを登録</small></span></button><button type="button" class="home-quick-action" id="homeAddEvent"><span class="quick-action-icon">＋</span><span><b>予定を追加</b><small>時間を確保する</small></span></button></div>
-<div class="grid">
-<div class="card"><div class="sectionhead"><h2>今日のタスク</h2><button class="btn light small" data-go="tasks">すべて見る →</button></div><div id="homeTasks"></div></div>
-<div class="card"><div class="sectionhead"><h2>今日のスケジュール</h2><button class="btn light small" data-go="day">開く →</button></div><div class="schedule-list" id="homeSchedule"></div></div>
-</div>
+<div class="home-calendar-card"><div class="home-weekdays" id="homeWeekdays"></div><div class="home-dates" id="homeDates"></div></div>
+<div class="home-agenda-wrap"><div class="home-agenda" id="homeSchedule"></div></div>
+<div id="homeTasks" hidden></div>
+<button type="button" class="home-fab" id="homeAddEvent" aria-label="予定を追加"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 </section>
 <section id="tasks" class="view">
 <div class="card">
@@ -1233,19 +1233,38 @@ $("#nextWeek").onclick=()=>{selectedDate=shiftDate(selectedDate,7);saveData();re
 $("#thisWeek").onclick=()=>{selectedDate=new Date(today);saveData();renderWeek()};
 function switchView(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("show",v.id===name));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("#pageTitle").textContent=({home:"今日も、いい一日に。",tasks:"タスクを整理する。",day:"時間を、デザインする。",month:"先の予定まで見渡す。",focus:"目の前のことに、集中する。"})[name];if(name==="day")setScheduleMode(scheduleMode)}
 $$(".nav button").forEach(b=>b.onclick=()=>switchView(b.dataset.view));$$("[data-go]").forEach(b=>b.onclick=()=>switchView(b.dataset.go));
-function renderHome(){$("#homeEvents").textContent=getEventsForDate(key(today)).length;let sec=sessions.filter(s=>s.date===key(today)).reduce((a,s)=>a+s.seconds,0);$("#homeStudy").textContent=`${Math.floor(sec/60)}分`;
-const todayKey=key(today);
-const plannedToday=tasks.filter(t=>t.plannedDate===todayKey);
-const dueToday=tasks.filter(t=>t.dueDate&&t.dueDate<=todayKey&&!t.done&&!plannedToday.some(p=>String(p.id)===String(t.id)));
-const homeTodayTasks=[...plannedToday,...dueToday];
-const done=homeTodayTasks.filter(t=>t.done).length;
-$("#homeDone").textContent=`${done}/${homeTodayTasks.length}`;
-$("#homePct").textContent=`${homeTodayTasks.length?Math.round(done/homeTodayTasks.length*100):0}% 完了`;$("#homeProgressBar").style.width=`${homeTodayTasks.length?done/homeTodayTasks.length*100:0}%`;
-const taskRows=items=>items.map(t=>`<div class="taskrow"><input type="checkbox" data-check="${t.id}" ${t.done?"checked":""}><div class="taskname ${t.done?"done":""}">${esc(t.title)}<div class="task-meta">${t.plannedDate?`実施予定 ${shortDate(t.plannedDate)}${t.allDay?"（終日）":""}`:""}${t.dueDate?`締切 ${shortDate(t.dueDate)}`:""}</div></div><span class="tag-dot" style="${tagInline(t.tag)}">${esc(t.tag||"その他")}</span>${t.done?'<span class="tag">完了</span>':''}<button type="button" class="btn light small home-focus-btn icon-only" data-focus-task="${t.id}" aria-label="${esc(t.title)}を計測" title="このタスクを計測"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 1.5M9 2h6M12 2v3M19 6l1.5-1.5"></path></svg></button></div>`).join("");
-$("#homeTasks").innerHTML=`<div class="home-task-section"><h3>実施予定のタスク · ${plannedToday.length}件</h3>${taskRows(plannedToday)||'<div class="empty">今日が実施予定日のタスクはありません</div>'}</div><div class="home-task-section"><h3>〆切のタスク · ${dueToday.length}件</h3>${taskRows(dueToday)||'<div class="empty">今日が〆切の未完了タスクはありません</div>'}</div>`;
-$("#homeSchedule").innerHTML=getEventsForDate(key(today)).sort((a,b)=>(a.start||"").localeCompare(b.start||"")).map(e=>`<div class="event home-event-open" role="button" tabindex="0" data-home-event="${e.sourceId||e.id}" data-home-date="${key(today)}"><div class="eventtime">${e.allDay?"終日":e.start}</div><div class="eventbody" style="${tagInline(e.tag)}"><b>${esc(e.title)}${e.isRecurring?'<span class="repeat-chip">繰り返し</span>':''}</b><small>${e.allDay?"終日":`${e.start} – ${e.end}`} · ${esc(e.tag||"その他")}</small></div></div>`).join("")||'<div class="empty">予定はありません</div>';
-$$("#homeSchedule [data-home-event]").forEach(el=>{const open=()=>showEventDetail(el.dataset.homeEvent,el.dataset.homeDate);el.onclick=open;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}}});$("#homeAddTask").onclick=()=>openTaskEditor();$("#homeAddEvent").onclick=()=>openSheet(key(today));
-$$("[data-check]").forEach(c=>c.onchange=()=>{let t=tasks.find(x=>x.id==c.dataset.check);if(t)t.done=c.checked;renderAll()});$$("[data-focus-task]").forEach(b=>b.onclick=()=>{const t=tasks.find(x=>String(x.id)===String(b.dataset.focusTask));if(!t)return;if(timer.running||timer.elapsed>0){switchView("focus");return;}timer.taskId=String(t.id);$("#timerSelect").value=String(t.id);$("#timerTask").textContent=t.title;switchView("focus");syncTimerControls();saveData()})}
+let selectedHomeDate=new Date(today);
+function renderHome(){
+ const dateKey=key(selectedHomeDate);
+ const eventsForDay=getEventsForDate(dateKey).sort((a,b)=>(a.start||"").localeCompare(b.start||""));
+ $("#homeEvents").textContent=eventsForDay.length;
+ const sec=sessions.filter(x=>x.date===dateKey).reduce((a,x)=>a+(Number(x.seconds)||0),0);
+ $("#homeStudy").textContent=sec>=3600?(`${Math.floor(sec/3600)}時間${Math.floor(sec%3600/60)}分`):(`${Math.floor(sec/60)}分`);
+ const planned=tasks.filter(t=>t.plannedDate===dateKey);
+ const due=tasks.filter(t=>t.dueDate===dateKey&&!t.done&&!planned.some(p=>String(p.id)===String(t.id)));
+ const todayTasks=[...planned,...due],done=todayTasks.filter(t=>t.done).length;
+ $("#homeDone").textContent=`${done}/${todayTasks.length}`;
+ $("#homePct").textContent=`${todayTasks.length?Math.round(done/todayTasks.length*100):0}% 完了`;
+ const weekStart=new Date(selectedHomeDate);weekStart.setHours(12,0,0,0);weekStart.setDate(weekStart.getDate()-weekStart.getDay());
+ const days=Array.from({length:7},(_,i)=>{const d=new Date(weekStart);d.setDate(d.getDate()+i);return d});
+ $("#homeWeekdays").innerHTML=days.map(d=>`<span>${["日","月","火","水","木","金","土"][d.getDay()]}</span>`).join("");
+ $("#homeDates").innerHTML=days.map(d=>{const k=key(d),active=k===dateKey,isToday=k===key(today),has=tasks.some(t=>t.plannedDate===k||t.dueDate===k)||getEventsForDate(k).length;return `<button type="button" class="home-date ${active?"is-selected":""} ${isToday?"is-today":""}" data-home-date-pick="${k}"><span>${d.getDate()}</span>${has?'<i></i>':'<i class="no-dot"></i>'}</button>`}).join("");
+ $$("[data-home-date-pick]").forEach(b=>b.onclick=()=>{const [y,m,d]=b.dataset.homeDatePick.split("-").map(Number);selectedHomeDate=new Date(y,m-1,d,12);renderHome()});
+ const taskRows=items=>items.map(t=>`<div class="taskrow"><input type="checkbox" data-check="${t.id}" ${t.done?"checked":""}><div class="taskname ${t.done?"done":""}">${esc(t.title)}</div></div>`).join("");
+ $("#homeTasks").innerHTML=taskRows(todayTasks);
+ const entries=[
+  ...eventsForDay.map(e=>({kind:"event",time:e.allDay?"09:00":(e.start||"09:00"),item:e})),
+  ...todayTasks.map((t,i)=>({kind:"task",time:t.plannedTime||"13:00",item:t,index:i}))
+ ].sort((a,b)=>a.time.localeCompare(b.time));
+ const fmtTime=v=>{const [h,m]=v.split(":").map(Number);const ap=h<12?"午前":"午後";return `${h%12||12}:${String(m||0).padStart(2,"0")}<small>${ap}</small>`};
+ $("#homeSchedule").innerHTML=entries.map((entry,i)=>{
+  if(entry.kind==="event"){const e=entry.item;return `<div class="home-agenda-row"><div class="home-agenda-time">${fmtTime(entry.time)}</div><div class="home-agenda-marker"></div><button type="button" class="home-agenda-card home-event-card" data-home-event="${e.sourceId||e.id}" data-home-date="${dateKey}" style="${tagInline(e.tag)}"><span class="home-agenda-symbol"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h3M8 16.5h3"/></svg></span><span class="home-agenda-copy"><b>${esc(e.title)}</b><small>${e.allDay?"終日":`${e.start||"09:00"} – ${e.end||""}`}</small></span></button></div>`}
+  const t=entry.item;return `<div class="home-agenda-row"><div class="home-agenda-time">${fmtTime(entry.time)}</div><div class="home-agenda-marker"></div><label class="home-agenda-card home-task-card"><input type="checkbox" data-check="${t.id}" ${t.done?"checked":""}><span class="home-task-ring"></span><span class="home-agenda-copy"><b class="${t.done?"done":""}">${esc(t.title)}</b><small>${t.dueDate===dateKey?"今日が期限":t.plannedDate===dateKey?"今日のタスク":"タスク"}</small></span></label></div>`
+ }).join("")||'<div class="home-agenda-empty">この日の予定はありません</div>';
+ $$("#homeSchedule [data-home-event]").forEach(el=>{const open=()=>showEventDetail(el.dataset.homeEvent,el.dataset.homeDate);el.onclick=open});
+ $("#homeAddEvent").onclick=()=>openSheet(dateKey);
+ $$("#homeTasks [data-check],#homeSchedule [data-check]").forEach(c=>c.onchange=()=>{const t=tasks.find(x=>String(x.id)===String(c.dataset.check));if(t)t.done=c.checked;renderAll()});
+}
 function actualSecondsForTask(task){return sessions.reduce((sum,s)=>sum+((s.taskId!=null&&String(s.taskId)===String(task.id))||(s.taskId==null&&s.title===task.title)?Number(s.seconds)||0:0),0)}
 function formatElapsed(total){let sec=Math.max(0,Math.floor(Number(total)||0)),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h>0?`${h}時間${String(m).padStart(2,"0")}分${String(s).padStart(2,"0")}秒`:`${m}分${String(s).padStart(2,"0")}秒`}
 function renderTasks(){
@@ -2116,6 +2135,88 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid rgba(100,139,
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
+
+/* Home screen: match the supplied reference layout */
+main:has(#home.show) .top{margin:0 0 14px;min-height:40px;justify-content:flex-end}
+main:has(#home.show) .top>div:first-child{display:none}
+main:has(#home.show) .account-tools .account-email,
+main:has(#home.show) .account-tools #syncState,
+main:has(#home.show) .account-tools #enablePushBtn,
+main:has(#home.show) .account-tools #logoutBtn,
+main:has(#home.show) .account-tools .datepill{display:none}
+main:has(#home.show) .settings-trigger{width:46px;height:46px;background:#e4f3f0;border:0;color:#263b50}
+#home.show{position:relative;min-height:calc(100dvh - 120px);padding-bottom:92px}
+.home-summary{display:flex;align-items:center;justify-content:center;gap:clamp(18px,5vw,52px);padding:26px 12px 28px;margin:0 auto 20px;max-width:760px}
+.home-summary-item{display:flex;align-items:center;gap:14px;min-width:0}
+.home-summary-icon{width:56px;height:56px;flex:0 0 56px;display:grid;place-items:center;border-radius:50%;background:#e5f5f1;color:#64bca7}
+.home-summary-icon svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.home-check-icon svg{width:25px;height:25px;padding:4px;border-radius:50%;background:#69c4ae;stroke:#fff;stroke-width:2.5}
+.home-summary-item strong{display:block;color:#293b58;font-size:clamp(25px,4vw,34px);line-height:1.05;font-weight:600;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.home-summary-item small{display:none}
+.home-summary-divider{width:1px;height:60px;background:#dce3ec}
+.home-calendar-card{max-width:850px;margin:0 auto 32px;padding:15px 16px 17px;border-radius:28px;background:rgba(255,255,255,.86);box-shadow:0 10px 34px rgba(67,93,117,.035)}
+.home-weekdays,.home-dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.home-weekdays{color:#9299ad;font-size:14px;padding:0 0 7px}
+.home-dates{align-items:center}
+.home-date{position:relative;justify-self:center;display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:50%;background:transparent;color:#9299ad;font-size:23px;font-weight:500}
+.home-date.is-selected{background:#293b5d;color:#fff}
+.home-date.is-today:not(.is-selected){background:#e2f4f1;color:#31465c}
+.home-date i{position:absolute;bottom:-9px;width:7px;height:7px;border-radius:50%;background:#65c3ac}
+.home-date i.no-dot{display:none}
+.home-agenda-wrap{max-width:850px;margin:0 auto}
+.home-agenda{position:relative;padding:4px 0 12px}
+.home-agenda:before{content:"";position:absolute;left:98px;top:24px;bottom:20px;width:2px;background:#d4d9e3}
+.home-agenda-row{position:relative;display:grid;grid-template-columns:78px 20px minmax(0,1fr);align-items:stretch;gap:10px;min-height:104px}
+.home-agenda-time{padding-top:18px;text-align:right;color:#929bad;font-size:16px;line-height:1.12;font-variant-numeric:tabular-nums}
+.home-agenda-time small{display:block;font-size:14px}
+.home-agenda-marker{position:relative;z-index:1;justify-self:center;margin-top:28px;width:10px;height:10px;border-radius:50%;background:#b9c0d0}
+.home-agenda-card{display:flex;align-items:center;gap:18px;min-width:0;min-height:92px;margin:0 0 14px;padding:16px 20px;border:1px solid transparent;border-radius:24px;text-align:left;color:#293b55;box-shadow:0 8px 24px rgba(65,83,115,.035);cursor:pointer}
+.home-event-card{background:#e0f3ef!important;border-color:transparent!important;color:#293b55!important}
+.home-event-card:nth-child(odd){background:#e9e4fb!important}
+.home-agenda-symbol{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;color:#344967}
+.home-agenda-symbol svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.home-agenda-copy{display:block;min-width:0}
+.home-agenda-copy b{display:block;font-size:18px;line-height:1.35;font-weight:550;overflow-wrap:anywhere}
+.home-agenda-copy small{display:block;margin-top:5px;color:#8d9aaf;font-size:15px}
+.home-task-card{background:#fff;border-color:#f4f5f8;color:#293b55}
+.home-task-card input{position:absolute;opacity:0;width:1px;height:1px}
+.home-task-ring{width:32px;height:32px;flex:0 0 32px;border:2px solid #b8bdcc;border-radius:50%}
+.home-task-card input:checked+.home-task-ring{background:#69c4ae;border-color:#69c4ae;position:relative}
+.home-task-card input:checked+.home-task-ring:after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:white;font-size:19px}
+.home-agenda-copy b.done{text-decoration:line-through;opacity:.55}
+.home-agenda-empty{padding:45px 20px;text-align:center;color:#9aa6b4}
+.home-fab{position:fixed;z-index:30;right:max(28px,calc((100vw - 850px)/2));bottom:calc(92px + env(safe-area-inset-bottom));display:grid;place-items:center;width:76px;height:76px;border:0;border-radius:50%;background:#8bd7cd;color:#fff;box-shadow:0 10px 25px rgba(75,165,155,.18)}
+.home-fab svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media(max-width:600px){
+ main:has(#home.show) .top{margin:0 0 6px;padding:0 2px}
+ main:has(#home.show) .settings-trigger{width:44px;height:44px}
+ #home.show{min-height:calc(100dvh - 80px);padding-bottom:80px}
+ .home-summary{justify-content:space-evenly;gap:14px;padding:30px 4px 28px;margin-bottom:14px}
+ .home-summary-item{gap:12px}
+ .home-summary-icon{width:52px;height:52px;flex-basis:52px}
+ .home-summary-item strong{font-size:clamp(23px,6vw,30px)}
+ .home-summary-divider{height:54px}
+ .home-calendar-card{margin:0 -2px 28px;padding:15px 8px 16px;border-radius:24px}
+ .home-weekdays{font-size:14px;padding-bottom:5px}
+ .home-date{width:48px;height:48px;font-size:21px}
+ .home-agenda{padding-top:4px}
+ .home-agenda:before{left:91px;top:25px;bottom:16px}
+ .home-agenda-row{grid-template-columns:70px 18px minmax(0,1fr);gap:8px;min-height:150px}
+ .home-agenda-time{padding-top:18px;font-size:17px}
+ .home-agenda-time small{font-size:14px}
+ .home-agenda-marker{margin-top:28px;width:10px;height:10px}
+ .home-agenda-card{min-height:124px;margin-bottom:16px;padding:17px 15px;gap:13px;border-radius:24px}
+ .home-agenda-symbol{width:34px;height:34px;flex-basis:34px}
+ .home-agenda-symbol svg{width:29px;height:29px}
+ .home-agenda-copy b{font-size:17px}
+ .home-agenda-copy small{font-size:14px}
+ .home-task-ring{width:30px;height:30px;flex-basis:30px}
+ .home-fab{right:25px;bottom:calc(91px + env(safe-area-inset-bottom));width:76px;height:76px}
+}
+@media(min-width:601px){
+ #home.show{max-width:980px;margin:0 auto}
 }
 
 </style>
