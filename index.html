@@ -584,13 +584,15 @@ main{flex:1;min-width:0;padding:32px clamp(18px,4vw,54px);max-width:1600px;margi
 <main>
 <header class="top"><div><div class="eyebrow liflow-top-logo">Liflow<span>.</span></div><h1 id="pageTitle">今日も、いい一日に。</h1></div><div class="account-tools"><span class="account-email" id="accountEmail"></span><span class="sync-state" id="syncState"></span><button class="btn light small" id="enablePushBtn" type="button">通知を有効にする</button><button class="btn ghost small" id="logoutBtn" type="button">ログアウト</button><button class="settings-trigger" id="openSettings" type="button" aria-label="設定を開く" title="設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Z"/><path d="m19.4 15 .05.05a1.8 1.8 0 0 1-2.55 2.55l-.05-.05a1.8 1.8 0 0 0-3.07 1.27v.15a1.8 1.8 0 0 1-3.6 0v-.08a1.8 1.8 0 0 0-3.07-1.27l-.05.05a1.8 1.8 0 1 1-2.55-2.55l.05-.05a1.8 1.8 0 0 0-1.27-3.07h-.15a1.8 1.8 0 0 1 0-3.6h.08a1.8 1.8 0 0 0 1.27-3.07l-.05-.05a1.8 1.8 0 1 1 2.55-2.55l.05.05a1.8 1.8 0 0 0 3.07-1.27v-.15a1.8 1.8 0 0 1 3.6 0v.08a1.8 1.8 0 0 0 3.07 1.27l.05-.05a1.8 1.8 0 1 1 2.55 2.55l-.05.05a1.8 1.8 0 0 0 1.27 3.07h.15a1.8 1.8 0 0 1 0 3.6h-.08A1.8 1.8 0 0 0 19.4 15Z"/></svg></button><div class="datepill" id="todayLabel"></div></div></header>
 <section id="home" class="view show">
-<div class="home-summary">
-  <div class="home-summary-item"><span class="home-summary-icon home-check-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg></span><div><strong id="homeDone">0/0</strong><small id="homePct">0% 完了</small></div></div>
-  <span class="home-summary-divider"></span>
-  <div class="home-summary-item"><span class="home-summary-icon home-clock-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg></span><div><strong id="homeStudy">0分</strong><small>今日の学習時間</small></div></div>
-  <span id="homeEvents" hidden>0</span><span id="homeProgressBar" hidden></span>
+<div class="home-header-card">
+  <div class="home-summary">
+    <div class="home-summary-item"><span class="home-summary-icon home-check-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg></span><div><strong id="homeDone">0/0</strong><small id="homePct">0% 完了</small></div></div>
+    <span class="home-summary-divider"></span>
+    <div class="home-summary-item"><span class="home-summary-icon home-clock-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg></span><div><strong id="homeStudy">0分</strong><small>今日の学習時間</small></div></div>
+    <span id="homeEvents" hidden>0</span><span id="homeProgressBar" hidden></span>
+  </div>
+  <div class="home-calendar-card"><div class="home-weekdays" id="homeWeekdays"></div><div class="home-dates" id="homeDates"></div></div>
 </div>
-<div class="home-calendar-card"><div class="home-weekdays" id="homeWeekdays"></div><div class="home-dates" id="homeDates"></div></div>
 <div class="home-agenda-wrap"><div class="home-agenda" id="homeSchedule"></div></div>
 <div id="homeTasks" hidden></div>
 <button type="button" class="home-fab" id="homeAddEvent" aria-label="予定を追加"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -2217,6 +2219,59 @@ main:has(#home.show) .settings-trigger{width:46px;height:46px;background:#e4f3f0
 }
 @media(min-width:601px){
  #home.show{max-width:980px;margin:0 auto}
+}
+
+
+/* Restore the complete upper summary/date card and unify the mobile tab bar */
+.home-header-card{
+  max-width:850px;margin:0 auto 32px;padding:10px 22px 18px;
+  border:1px solid rgba(226,234,240,.85);border-radius:30px;
+  background:rgba(255,255,255,.92);
+  box-shadow:0 12px 36px rgba(67,93,117,.055);
+}
+.home-header-card .home-summary{
+  max-width:none;margin:0;padding:25px 12px 24px;
+}
+.home-header-card .home-calendar-card{
+  max-width:none;margin:0;padding:10px 2px 4px;
+  border-radius:0;background:transparent;box-shadow:none;
+}
+.home-header-card .home-weekdays{padding-bottom:7px}
+.home-header-card .home-date{width:52px;height:52px}
+.home-header-card .home-date i{bottom:-5px}
+.home-agenda-wrap{max-width:850px}
+@media(max-width:520px){
+  .home-header-card{margin:0 -2px 28px;padding:8px 12px 17px;border-radius:26px}
+  .home-header-card .home-summary{padding:24px 0 21px;gap:12px}
+  .home-header-card .home-summary-item{gap:9px}
+  .home-header-card .home-summary-icon{width:47px;height:47px;flex-basis:47px}
+  .home-header-card .home-summary-item strong{font-size:clamp(21px,5.8vw,28px)}
+  .home-header-card .home-summary-divider{height:48px}
+  .home-header-card .home-calendar-card{padding:8px 0 2px}
+  .home-header-card .home-weekdays{font-size:13px;padding-bottom:4px}
+  .home-header-card .home-date{width:43px;height:43px;font-size:20px}
+  .home-header-card .home-date i{bottom:-5px}
+  /* Floating white navigation capsule, matching the reference */
+  .sidebar{
+    position:fixed;z-index:40;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));
+    width:auto;height:76px;padding:7px 9px;border:1px solid rgba(230,237,241,.85);
+    border-radius:40px;background:rgba(255,255,255,.96);
+    box-shadow:0 10px 32px rgba(56,76,101,.09);display:block;
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  }
+  .nav{height:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:3px}
+  .nav button{
+    min-width:0;min-height:60px;height:60px;padding:6px 2px;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;
+    border:0;border-radius:28px;background:transparent;color:#9299ad;
+    font-size:10px;font-weight:500;line-height:1.1;text-align:center;
+  }
+  .nav button.active{background:#e6f5f1;color:#56ad9c;font-weight:650}
+  .nav .nav-icon{width:23px;height:23px;flex:0 0 23px;stroke-width:1.8}
+  .nav .label{display:block;white-space:nowrap;font-size:10px}
+  main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+  #home.show{padding-bottom:18px}
+  .home-fab{bottom:calc(105px + env(safe-area-inset-bottom));width:68px;height:68px}
 }
 
 </style>
