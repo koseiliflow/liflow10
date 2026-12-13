@@ -1235,13 +1235,21 @@ $("#nextWeek").onclick=()=>{selectedDate=shiftDate(selectedDate,7);saveData();re
 $("#thisWeek").onclick=()=>{selectedDate=new Date(today);saveData();renderWeek()};
 function switchView(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("show",v.id===name));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("#pageTitle").textContent=({home:"今日も、いい一日に。",tasks:"タスクを整理する。",day:"時間を、デザインする。",month:"先の予定まで見渡す。",focus:"目の前のことに、集中する。"})[name];if(name==="day")setScheduleMode(scheduleMode)}
 $$(".nav button").forEach(b=>b.onclick=()=>switchView(b.dataset.view));$$("[data-go]").forEach(b=>b.onclick=()=>switchView(b.dataset.go));
-let homeScrollCompact=false;
+let homeScrollCompact=false,homeHeaderFullHeight=0;
 function updateHomeScrollState(){
- const home=document.getElementById("home");
- const compact=!!home?.classList.contains("show")&&window.scrollY>48;
+ const home=document.getElementById("home"),header=home?.querySelector(".home-header-card");
+ if(!header||!home.classList.contains("show"))return;
+ if(!homeHeaderFullHeight||window.scrollY===0){
+  header.style.removeProperty("height");
+  homeHeaderFullHeight=header.getBoundingClientRect().height;
+ }
+ const collapse=Math.min(Math.max(0,window.scrollY),112);
+ header.style.height=`${Math.max(110,homeHeaderFullHeight-collapse)}px`;
+ header.style.setProperty("--home-collapse",`${collapse}px`);
+ const compact=collapse>0;
  if(compact!==homeScrollCompact){
   homeScrollCompact=compact;
-  home?.querySelector(".home-header-card")?.classList.toggle("is-compact",compact);
+  header.classList.toggle("is-compact",compact);
   document.querySelector("main")?.classList.toggle("home-header-compact",compact);
  }
 }
@@ -1263,20 +1271,30 @@ function renderHome(){
  $("#homeWeekdays").innerHTML=days.map(d=>`<span>${["日","月","火","水","木","金","土"][d.getDay()]}</span>`).join("");
  $("#homeDates").innerHTML=days.map(d=>{const k=key(d),active=k===dateKey,isToday=k===key(today),has=tasks.some(t=>t.plannedDate===k||t.dueDate===k)||getEventsForDate(k).length;return `<button type="button" class="home-date ${active?"is-selected":""} ${isToday?"is-today":""}" data-home-date-pick="${k}"><span>${d.getDate()}</span>${has?'<i></i>':'<i class="no-dot"></i>'}</button>`}).join("");
  $$("[data-home-date-pick]").forEach(b=>b.onclick=()=>{const [y,m,d]=b.dataset.homeDatePick.split("-").map(Number);selectedHomeDate=new Date(y,m-1,d,12);renderHome()});
- const taskRows=items=>items.map(t=>`<div class="taskrow"><input type="checkbox" data-check="${t.id}" ${t.done?"checked":""}><div class="taskname ${t.done?"done":""}">${esc(t.title)}</div></div>`).join("");
- $("#homeTasks").innerHTML=taskRows(todayTasks);
+ $("#homeTasks").innerHTML=todayTasks.map(t=>`<div class="taskrow"><input type="checkbox" data-check="${t.id}" ${t.done?"checked":""}><div class="taskname ${t.done?"done":""}">${esc(t.title)}</div></div>`).join("");
+ const dayStart=5*60,dayEnd=24*60,pxPerMinute=1.12,minCardHeight=70;
  const entries=[
-  ...eventsForDay.map(e=>({kind:"event",time:e.allDay?"09:00":(e.start||"09:00"),item:e})),
-  ...todayTasks.map((t,i)=>({kind:"task",time:t.plannedTime||"13:00",item:t,index:i}))
- ].sort((a,b)=>a.time.localeCompare(b.time));
- const fmtTime=v=>{const [h,m]=v.split(":").map(Number);const ap=h<12?"午前":"午後";return `${h%12||12}:${String(m||0).padStart(2,"0")}<small>${ap}</small>`};
- $("#homeSchedule").innerHTML=entries.map((entry,i)=>{
-  if(entry.kind==="event"){const e=entry.item;return `<div class="home-agenda-row"><div class="home-agenda-time">${fmtTime(entry.time)}</div><div class="home-agenda-marker"></div><button type="button" class="home-agenda-card home-event-card" data-home-event="${e.sourceId||e.id}" data-home-date="${dateKey}" style="${tagInline(e.tag)}"><span class="home-agenda-symbol"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h3M8 16.5h3"/></svg></span><span class="home-agenda-copy"><b>${esc(e.title)}</b><small>${e.allDay?"終日":`${e.start||"09:00"} – ${e.end||""}`}</small></span></button></div>`}
-  const t=entry.item;return `<div class="home-agenda-row"><div class="home-agenda-time">${fmtTime(entry.time)}</div><div class="home-agenda-marker"></div><label class="home-agenda-card home-task-card"><input type="checkbox" data-check="${t.id}" ${t.done?"checked":""}><span class="home-task-ring"></span><span class="home-agenda-copy"><b class="${t.done?"done":""}">${esc(t.title)}</b><small>${t.dueDate===dateKey?"今日が期限":t.plannedDate===dateKey?"今日のタスク":"タスク"}</small></span></label></div>`
- }).join("")||'<div class="home-agenda-empty">この日の予定はありません</div>';
- $$("#homeSchedule [data-home-event]").forEach(el=>{const open=()=>showEventDetail(el.dataset.homeEvent,el.dataset.homeDate);el.onclick=open});
+  ...eventsForDay.filter(e=>!e.allDay&&e.start).map(e=>({kind:"event",time:e.start,end:e.end||e.start,item:e})),
+  ...eventsForDay.filter(e=>e.allDay||!e.start).map(e=>({kind:"event",time:"09:00",end:"10:00",item:e})),
+  ...todayTasks.map(t=>({kind:"task",time:t.plannedTime||"13:00",end:hm(mins(t.plannedTime||"13:00")+Math.max(30,Number(t.minutes)||60)),item:t}))
+ ].map(x=>{const st=Math.max(dayStart,Math.min(dayEnd-1,mins(x.time))),en=Math.max(st+1,Math.min(dayEnd,mins(x.end)));const duration=en-st;return {...x,_start:st,_end:Math.max(en,st+Math.ceil(minCardHeight/pxPerMinute)),_top:(st-dayStart)*pxPerMinute,_height:Math.max(minCardHeight,duration*pxPerMinute)}}).sort((a,b)=>a._start-b._start||a._end-b._end);
+ let groups=[];
+ for(const entry of entries){let g=groups[groups.length-1];if(!g||entry._start>=g.end){g={items:[],end:entry._end};groups.push(g)}g.items.push(entry);g.end=Math.max(g.end,entry._end)}
+ for(const g of groups){let laneEnds=[];for(const entry of g.items){let lane=laneEnds.findIndex(end=>end<=entry._start);if(lane<0)lane=laneEnds.length;laneEnds[lane]=entry._end;entry._lane=lane}for(const entry of g.items)entry._lanes=laneEnds.length}
+ const totalHeight=(dayEnd-dayStart)*pxPerMinute;
+ const hourLabels=Array.from({length:20},(_,i)=>{const h=5+i;return h<24?`<span class="home-hour-label" style="top:${i*60*pxPerMinute}px">${h}:00</span>`:""}).join("");
+ const axisLines=Array.from({length:20},(_,i)=>`<i class="home-hour-line" style="top:${i*60*pxPerMinute}px"></i>`).join("");
+ const cards=entries.map((entry,i)=>{
+  const laneWidth=100/entry._lanes,left=laneWidth*entry._lane;
+  const position=`top:${entry._top}px;height:${entry._height}px;left:calc(${left}% + 3px);width:calc(${laneWidth}% - 6px)`;
+  if(entry.kind==="event"){const e=entry.item;return `<button type="button" class="home-time-card home-event-card" data-home-event="${e.sourceId||e.id}" data-home-date="${dateKey}" style="${position};${tagInline(e.tag)}"><span class="home-agenda-symbol"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h3M8 16.5h3"/></svg></span><span class="home-agenda-copy"><b>${esc(e.title)}</b><small>${e.allDay?"終日":`${e.start||entry.time} – ${e.end||entry.end}`}</small></span></button>`}
+  const t=entry.item;return `<label class="home-time-card home-task-card" style="${position}"><input type="checkbox" data-check="${t.id}" ${t.done?"checked":""}><span class="home-task-ring"></span><span class="home-agenda-copy"><b class="${t.done?"done":""}">${esc(t.title)}</b><small>${t.dueDate===dateKey?"今日が期限":t.plannedDate===dateKey?"今日のタスク":"期限超過"}</small></span></label>`
+ }).join("");
+ $("#homeSchedule").innerHTML=`<div class="home-timeline" style="height:${totalHeight}px"><div class="home-time-axis">${hourLabels}</div><div class="home-time-track">${axisLines}${cards}</div></div>`||'<div class="home-agenda-empty">この日の予定はありません</div>';
+ $$("#homeSchedule [data-home-event]").forEach(el=>{el.onclick=()=>showEventDetail(el.dataset.homeEvent,el.dataset.homeDate)});
  $("#homeAddEvent").onclick=()=>openSheet(dateKey);
  $$("#homeTasks [data-check],#homeSchedule [data-check]").forEach(c=>c.onchange=()=>{const t=tasks.find(x=>String(x.id)===String(c.dataset.check));if(t)t.done=c.checked;renderAll()});
+ updateHomeScrollState();
 }
 function actualSecondsForTask(task){return sessions.reduce((sum,s)=>sum+((s.taskId!=null&&String(s.taskId)===String(task.id))||(s.taskId==null&&s.title===task.title)?Number(s.seconds)||0:0),0)}
 function formatElapsed(total){let sec=Math.max(0,Math.floor(Number(total)||0)),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h>0?`${h}時間${String(m).padStart(2,"0")}分${String(s).padStart(2,"0")}秒`:`${m}分${String(s).padStart(2,"0")}秒`}
@@ -2365,6 +2383,33 @@ main:has(#home.show) .settings-trigger{width:46px;height:46px;background:#e4f3f0
 }
 @media(prefers-reduced-motion:reduce){
  #home.show .home-header-card,#home.show .home-header-card *{transition:none!important}
+}
+
+
+/* Time-proportional home agenda */
+#home.show .home-agenda-wrap{max-width:850px}
+#home.show .home-agenda{padding:0}
+#home.show .home-agenda:before{display:none}
+#home.show .home-timeline{position:relative;display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;overflow:visible}
+#home.show .home-time-axis{position:relative}
+#home.show .home-hour-label{position:absolute;right:0;transform:translateY(-9px);color:#929bad;font-size:14px;line-height:1}
+#home.show .home-time-track{position:relative;min-width:0}
+#home.show .home-hour-line{position:absolute;left:0;right:0;height:1px;background:#e9edf2}
+#home.show .home-time-card{position:absolute;z-index:1;display:flex;align-items:center;gap:14px;min-width:0;min-height:0;margin:0;padding:12px 14px;border-radius:22px;border:1px solid transparent;text-align:left;overflow:hidden;box-shadow:0 8px 22px rgba(65,83,115,.045);cursor:pointer}
+#home.show .home-time-card.home-event-card{background:#e0f3ef!important;color:#293b55!important}
+#home.show .home-time-card.home-event-card:nth-of-type(even){background:#e9e4fb!important}
+#home.show .home-time-card.home-task-card{background:#fff;border-color:#f0f2f6}
+#home.show .home-time-card .home-agenda-symbol{width:32px;height:32px;flex:0 0 32px}
+#home.show .home-time-card .home-agenda-symbol svg{width:29px;height:29px}
+#home.show .home-time-card .home-agenda-copy b{font-size:16px}
+#home.show .home-time-card .home-agenda-copy small{font-size:13px}
+#home.show .home-time-card .home-task-ring{width:29px;height:29px;flex:0 0 29px}
+@media(max-width:600px){
+ #home.show .home-timeline{grid-template-columns:62px minmax(0,1fr);gap:12px}
+ #home.show .home-hour-label{font-size:13px}
+ #home.show .home-time-card{padding:10px 11px;gap:10px;border-radius:20px}
+ #home.show .home-time-card .home-agenda-copy b{font-size:15px}
+ #home.show .home-time-card .home-agenda-copy small{font-size:12px}
 }
 
 </style>
