@@ -1385,8 +1385,8 @@ function renderTasks(){
     </details>`;
   const searchInput=$("#taskSearch");if(searchInput)searchInput.oninput=()=>{taskSearchTerm=searchInput.value.trim().toLowerCase();$$("#taskListContent [data-task-search]").forEach(row=>{row.hidden=!!taskSearchTerm&&!row.dataset.taskSearch.includes(taskSearchTerm)});};
   $$("[data-tasktag]").forEach(b=>b.onclick=()=>{selectedTaskTag=b.dataset.tasktag;renderTasks()});
-  $("[data-task-drag]").forEach(el=>{el.ondragstart=e=>{const task=tasks.find(t=>String(t.id)===String(el.dataset.taskDrag));if(!task)return;timelineDragDuration=Math.max(5,Number(task.minutes)||60);e.dataTransfer.setData("text/plain","task:"+task.id);e.dataTransfer.effectAllowed="move";el.classList.add("is-dragging")};el.ondragend=()=>el.classList.remove("is-dragging")});
-  $("[data-taskcheck]").forEach(c=>c.onchange=()=>{tasks.find(t=>t.id==c.dataset.taskcheck).done=c.checked;renderAll()});
+  $$("[data-task-drag]").forEach(el=>{el.ondragstart=e=>{const task=tasks.find(t=>String(t.id)===String(el.dataset.taskDrag));if(!task)return;timelineDragDuration=Math.max(5,Number(task.minutes)||60);e.dataTransfer.setData("text/plain","task:"+task.id);e.dataTransfer.effectAllowed="move";el.classList.add("is-dragging")};el.ondragend=()=>el.classList.remove("is-dragging")});
+  $$("[data-taskcheck]").forEach(c=>c.onchange=()=>{tasks.find(t=>t.id==c.dataset.taskcheck).done=c.checked;renderAll()});
   $$("[data-edit-task]").forEach(b=>b.onclick=()=>openTaskEditor(b.dataset.editTask));
   $$("[data-delete]").forEach(b=>b.onclick=()=>{if(confirm("このタスクを削除しますか？")){tasks=tasks.filter(t=>String(t.id)!==String(b.dataset.delete));events=events.filter(ev=>String(ev.taskId)!==String(b.dataset.delete));renderAll()}});
   $$("[data-focus]").forEach(b=>b.onclick=()=>{switchView("focus");$("#timerSelect").value=b.dataset.focus;$("#timerTask").textContent=tasks.find(t=>t.id==b.dataset.focus)?.title||"学習";});
@@ -1604,7 +1604,7 @@ function renderHomeTaskDaySheet(){
   const task=tasks.find(t=>String(t.id)===String(input.dataset.homeDayCheck));
   if(task){task.done=input.checked;renderAll();renderHomeTaskDaySheet()}
  });
- $('#homeTaskDayList [data-home-day-edit]').forEach(button=>{
+ $$('#homeTaskDayList [data-home-day-edit]').forEach(button=>{
   button.onclick=()=>openTaskEditor(button.dataset.homeDayEdit);
   button.ondragstart=e=>{const task=tasks.find(t=>String(t.id)===String(button.dataset.homeDayEdit));if(!task)return;timelineDragDuration=Math.max(5,Number(task.minutes)||60);e.dataTransfer.setData("text/plain","task:"+task.id);e.dataTransfer.effectAllowed="move";button.classList.add("is-dragging")};
   button.ondragend=()=>button.classList.remove('is-dragging');
