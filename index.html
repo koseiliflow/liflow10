@@ -1331,7 +1331,7 @@ function renderHome(){
  $("#homeSchedule").innerHTML=`<div class="home-timeline" style="height:${totalHeight}px"><div class="home-time-axis">${hourLabels}</div><div class="home-time-track">${axisLines}${cards}</div></div>`||'<div class="home-agenda-empty">この日の予定はありません</div>';
  const homeTrack=$("#homeSchedule .home-time-track");
  if(homeTrack){
-  homeTrack.ondragover=e=>{const payload=e.dataTransfer.getData("text/plain");if(!payload.startsWith("task:"))return;e.preventDefault();homeTrack.classList.add("home-drop-target");e.dataTransfer.dropEffect="move"};
+  homeTrack.ondragover=e=>{e.preventDefault();homeTrack.classList.add("home-drop-target");e.dataTransfer.dropEffect="move"};
   homeTrack.ondragleave=e=>{if(!homeTrack.contains(e.relatedTarget))homeTrack.classList.remove("home-drop-target")};
   homeTrack.ondrop=e=>{
    const payload=e.dataTransfer.getData("text/plain");if(!payload.startsWith("task:"))return;e.preventDefault();homeTrack.classList.remove("home-drop-target");
