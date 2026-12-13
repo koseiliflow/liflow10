@@ -1233,27 +1233,49 @@ $("#showWeekView").onclick=()=>setScheduleMode("week");$("#showDayView").onclick
 $("#prevWeek").onclick=()=>{selectedDate=shiftDate(selectedDate,-7);saveData();renderWeek()};
 $("#nextWeek").onclick=()=>{selectedDate=shiftDate(selectedDate,7);saveData();renderWeek()};
 $("#thisWeek").onclick=()=>{selectedDate=new Date(today);saveData();renderWeek()};
-function switchView(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("show",v.id===name));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("#pageTitle").textContent=({home:"今日も、いい一日に。",tasks:"タスクを整理する。",day:"時間を、デザインする。",month:"先の予定まで見渡す。",focus:"目の前のことに、集中する。"})[name];if(name==="day")setScheduleMode(scheduleMode)}
+function switchView(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("show",v.id===name));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("#pageTitle").textContent=({home:"今日も、いい一日に。",tasks:"タスクを整理する。",day:"時間を、デザインする。",month:"先の予定まで見渡す。",focus:"目の前のことに、集中する。"})[name];if(name==="home")resetHomeHeader();if(name==="day")setScheduleMode(scheduleMode)}
 $$(".nav button").forEach(b=>b.onclick=()=>switchView(b.dataset.view));$$("[data-go]").forEach(b=>b.onclick=()=>switchView(b.dataset.go));
-let homeScrollCompact=false,homeHeaderFullHeight=0;
+let homeScrollCompact=false,homeHeaderFullHeight=0,homeLastScrollTop=0;
+function getHomeScrollTop(){
+ const se=document.scrollingElement;
+ return Math.max(0,window.scrollY||0,se?.scrollTop||0,document.documentElement.scrollTop||0,document.body.scrollTop||0);
+}
+function measureHomeHeaderFullHeight(header){
+ const hadCompact=header.classList.contains("is-compact");
+ const oldHeight=header.style.height;
+ header.classList.remove("is-compact");
+ header.style.removeProperty("height");
+ const measured=header.getBoundingClientRect().height;
+ if(oldHeight)header.style.height=oldHeight;
+ if(hadCompact)header.classList.add("is-compact");
+ return measured;
+}
 function updateHomeScrollState(){
  const home=document.getElementById("home"),header=home?.querySelector(".home-header-card");
  if(!header||!home.classList.contains("show"))return;
- if(!homeHeaderFullHeight||window.scrollY===0){
-  header.style.removeProperty("height");
-  homeHeaderFullHeight=header.getBoundingClientRect().height;
+ const scrollTop=getHomeScrollTop();
+ if(!homeHeaderFullHeight||scrollTop<=1){
+  homeHeaderFullHeight=measureHomeHeaderFullHeight(header);
  }
- const collapse=Math.min(Math.max(0,window.scrollY),112);
+ const collapse=Math.min(scrollTop,112);
+ const compact=collapse>1;
+ header.classList.toggle("is-compact",compact);
+ document.querySelector("main")?.classList.toggle("home-header-compact",compact);
  header.style.height=`${Math.max(110,homeHeaderFullHeight-collapse)}px`;
  header.style.setProperty("--home-collapse",`${collapse}px`);
- const compact=collapse>0;
- if(compact!==homeScrollCompact){
-  homeScrollCompact=compact;
-  header.classList.toggle("is-compact",compact);
-  document.querySelector("main")?.classList.toggle("home-header-compact",compact);
- }
+ homeScrollCompact=compact;
+ homeLastScrollTop=scrollTop;
+}
+function resetHomeHeader(){
+ const header=document.querySelector("#home .home-header-card");
+ homeScrollCompact=false;homeLastScrollTop=0;homeHeaderFullHeight=0;
+ if(header){header.classList.remove("is-compact");header.style.removeProperty("height");header.style.removeProperty("--home-collapse");}
+ document.querySelector("main")?.classList.remove("home-header-compact");
+ requestAnimationFrame(updateHomeScrollState);
 }
 window.addEventListener("scroll",updateHomeScrollState,{passive:true});
+document.addEventListener("scroll",updateHomeScrollState,{passive:true,capture:true});
+window.addEventListener("resize",()=>{homeHeaderFullHeight=0;updateHomeScrollState()},{passive:true});
 let selectedHomeDate=new Date(today);
 function renderHome(){
  const dateKey=key(selectedHomeDate);
