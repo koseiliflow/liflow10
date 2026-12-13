@@ -2367,7 +2367,18 @@ main:has(#home.show) .settings-trigger{width:46px;height:46px;background:#e4f3f0
 #home.show .home-header-card{
  position:sticky;top:0;z-index:35;
  transform-origin:top center;
+ overflow:hidden;
+ clip-path:inset(0 round 0 0 30px 30px);
  transition:padding .24s ease,box-shadow .24s ease,border-radius .24s ease,background .24s ease;
+}
+#home.show .home-header-card .home-summary,
+#home.show .home-header-card .home-calendar-card,
+#home.show .home-header-card .home-dates,
+#home.show .home-header-card .home-weekdays{
+ min-width:0;max-width:100%;
+}
+#home.show .home-header-card .home-dates{
+ overflow:hidden;
 }
 #home.show .home-header-card .home-summary,
 #home.show .home-header-card .home-calendar-card{
