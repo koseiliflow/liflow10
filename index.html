@@ -586,7 +586,7 @@ main{flex:1;min-width:0;padding:32px clamp(18px,4vw,54px);max-width:1600px;margi
 <section id="home" class="view show">
 <div class="home-header-card">
   <div class="home-summary">
-    <div class="home-summary-item"><span class="home-summary-icon home-check-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg></span><div><strong id="homeDone">0/0</strong><small id="homePct">0% 完了</small></div></div>
+    <button type="button" class="home-summary-item home-task-summary-trigger" id="homeTaskSummaryTrigger" aria-label="選択日のタスク一覧を表示"><span class="home-summary-icon home-check-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg></span><div><strong id="homeDone">0/0</strong><small id="homePct">0% 完了</small></div></button></div>
     <span class="home-summary-divider"></span>
     <div class="home-summary-item"><span class="home-summary-icon home-clock-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg></span><div><strong id="homeStudy">0分</strong><small>今日の学習時間</small></div></div>
     <span id="homeEvents" hidden>0</span><span id="homeProgressBar" hidden></span>
@@ -677,6 +677,11 @@ main{flex:1;min-width:0;padding:32px clamp(18px,4vw,54px);max-width:1600px;margi
   </div>
   <div class="sheet-actions"><button type="button" class="btn light" id="taskSheetCancel">キャンセル</button><button type="submit" class="btn">タスクを追加</button></div>
  </form>
+</section>
+<section class="bottom-sheet home-task-day-sheet" id="homeTaskDaySheet" role="dialog" aria-modal="true" aria-labelledby="homeTaskDayTitle">
+ <div class="sheet-grip"></div>
+ <div class="sheet-head"><div><h2 id="homeTaskDayTitle">この日のタスク</h2><p id="homeTaskDayDate" class="home-task-day-date"></p></div><button class="sheet-close" id="homeTaskDayClose" type="button" aria-label="閉じる">×</button></div>
+ <div id="homeTaskDayList" class="home-task-day-list"></div>
 </section>
 <section class="bottom-sheet" id="detailSheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
  <div class="sheet-grip"></div><div class="sheet-head"><h2 id="detailTitle">予定の詳細</h2><button class="sheet-close" id="detailClose" aria-label="閉じる">×</button></div>
@@ -1299,6 +1304,7 @@ function renderHome(){
  $("#homeSchedule").innerHTML=`<div class="home-timeline" style="height:${totalHeight}px"><div class="home-time-axis">${hourLabels}</div><div class="home-time-track">${axisLines}${cards}</div></div>`||'<div class="home-agenda-empty">この日の予定はありません</div>';
  $$("#homeSchedule [data-home-event]").forEach(el=>{el.onclick=()=>showEventDetail(el.dataset.homeEvent,el.dataset.homeDate)});
  $("#homeAddEvent").onclick=()=>openSheet(dateKey);
+ $("#homeTaskSummaryTrigger").onclick=openHomeTaskDaySheet;
  $$("#homeTasks [data-check],#homeSchedule [data-check]").forEach(c=>c.onchange=()=>{const t=tasks.find(x=>String(x.id)===String(c.dataset.check));if(t)t.done=c.checked;renderAll()});
  updateHomeScrollState();
 }
@@ -1537,8 +1543,34 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 // 0.5: long-press creation, event detail/edit/delete, and drag-to-reschedule.
 let sheetEditingId=null, sheetEditingOccurrence=null, taskEditingId=null, detailEventId=null, detailOccurrence=null, pressTimer=null, pressOrigin=null, longPressFired=false;
 const backdrop=$('#sheetBackdrop'), eventSheet=$('#eventSheet'), detailSheet=$('#detailSheet');
-const taskSheet=$('#taskSheet');
-function closeSheets(){backdrop.classList.remove('open');eventSheet.classList.remove('open');taskSheet.classList.remove('open');detailSheet.classList.remove('open');$('#settingsSheet')?.classList.remove('open');sheetEditingId=null;sheetEditingOccurrence=null;taskEditingId=null}
+const taskSheet=$('#taskSheet'),homeTaskDaySheet=$('#homeTaskDaySheet');
+function closeSheets(){backdrop.classList.remove('open');eventSheet.classList.remove('open');taskSheet.classList.remove('open');homeTaskDaySheet?.classList.remove('open');detailSheet.classList.remove('open');$('#settingsSheet')?.classList.remove('open');sheetEditingId=null;sheetEditingOccurrence=null;taskEditingId=null}
+function getTasksForHomeDate(dateKey){
+ const planned=tasks.filter(t=>t.plannedDate===dateKey);
+ const due=tasks.filter(t=>t.dueDate&&t.dueDate<=dateKey&&!t.done&&!planned.some(p=>String(p.id)===String(t.id)));
+ return [...planned,...due].sort((a,b)=>(a.plannedTime||"").localeCompare(b.plannedTime||"")||String(a.title).localeCompare(String(b.title),"ja"));
+}
+function renderHomeTaskDaySheet(){
+ const dateKey=key(selectedHomeDate),list=$('#homeTaskDayList');
+ if(!list)return;
+ $('#homeTaskDayDate').textContent=selectedHomeDate.toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+ const dayTasks=getTasksForHomeDate(dateKey);
+ list.innerHTML=dayTasks.length?dayTasks.map(t=>{
+  const meta=[t.plannedDate?'実施予定 '+shortDate(t.plannedDate):'',t.dueDate?'期限 '+shortDate(t.dueDate):'',t.tag||'その他'].filter(Boolean).join(' · ');
+  return '<div class="home-task-day-row"><input type="checkbox" data-home-day-check="'+t.id+'" '+(t.done?'checked':'')+' aria-label="'+esc(t.title)+'を完了にする"><button type="button" class="home-task-day-edit '+(t.done?'is-done':'')+'" data-home-day-edit="'+t.id+'"><span class="home-task-day-name">'+esc(t.title)+'</span><small>'+esc(meta)+'</small></button></div>';
+ }).join(''):'<div class="home-task-day-empty">この日のタスクはありません</div>';
+ $('#homeTaskDayList [data-home-day-check]').forEach(input=>input.onchange=()=>{
+  const task=tasks.find(t=>String(t.id)===String(input.dataset.homeDayCheck));
+  if(task){task.done=input.checked;renderAll();renderHomeTaskDaySheet()}
+ });
+ $('#homeTaskDayList [data-home-day-edit]').forEach(button=>button.onclick=()=>openTaskEditor(button.dataset.homeDayEdit));
+}
+function openHomeTaskDaySheet(){
+ closeSheets();
+ renderHomeTaskDaySheet();
+ backdrop.classList.add('open');
+ homeTaskDaySheet.classList.add('open');
+}
 function openSheet(date,start='09:00',end='10:00',ev=null,occurrence=null){
  closeSheets();sheetEditingId=ev?ev.id:null;sheetEditingOccurrence=occurrence;
  $('#sheetTitle').textContent=ev?'予定を編集':'新しい予定';$('#sheetSave').textContent=ev?'変更を保存':'予定を作成';$('#sheetDelete').style.display=ev?'':'none';
@@ -2430,4 +2462,18 @@ main:has(#home.show) .settings-trigger{width:46px;height:46px;background:#e4f3f0
  #home.show .home-time-card .home-agenda-copy small{font-size:12px}
 }
 
+
+.home-task-summary-trigger{appearance:none;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:16px;padding:0;transition:background .18s,transform .18s}
+.home-task-summary-trigger:active{transform:scale(.98)}
+.home-task-summary-trigger:focus-visible{outline:3px solid rgba(100,139,120,.45);outline-offset:5px}
+.home-task-day-date{margin:4px 0 0;color:var(--muted);font-size:12px}
+.home-task-day-list{display:grid;gap:0;max-height:min(55vh,520px);overflow:auto}
+.home-task-day-row{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid #edf1ed}
+.home-task-day-row>input{width:19px;height:19px;flex:0 0 19px;accent-color:var(--green)}
+.home-task-day-edit{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:4px;padding:0;border:0;background:transparent;text-align:left;color:var(--ink);cursor:pointer}
+.home-task-day-name{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.home-task-day-edit.is-done .home-task-day-name{text-decoration:line-through;color:#9aa49f}
+.home-task-day-edit small{font-size:11px;color:var(--muted)}
+.home-task-day-empty{padding:28px 12px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:600px){.home-task-day-sheet{padding:16px 18px calc(24px + env(safe-area-inset-bottom))}.home-task-day-list{max-height:58vh}}
 </style>
