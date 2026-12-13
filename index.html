@@ -2467,14 +2467,15 @@ main:has(#home.show) .settings-trigger{width:46px;height:46px;background:#e4f3f0
 .home-task-summary-trigger{appearance:none;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:16px;padding:0;transition:background .18s,transform .18s}
 .home-task-summary-trigger:active{transform:scale(.98)}
 .home-task-summary-trigger:focus-visible{outline:3px solid rgba(100,139,120,.45);outline-offset:5px}
+.home-task-day-sheet{width:min(760px,100%);min-height:min(360px,58vh);max-height:88vh;display:flex;flex-direction:column}
 .home-task-day-date{margin:4px 0 0;color:var(--muted);font-size:12px}
-.home-task-day-list{display:grid;gap:0;max-height:min(55vh,520px);overflow:auto}
-.home-task-day-row{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid #edf1ed}
-.home-task-day-row>input{width:19px;height:19px;flex:0 0 19px;accent-color:var(--green)}
-.home-task-day-edit{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:4px;padding:0;border:0;background:transparent;text-align:left;color:var(--ink);cursor:pointer}
-.home-task-day-name{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.home-task-day-list{display:grid;gap:0;flex:1;min-height:180px;max-height:min(62vh,560px);overflow:auto}
+.home-task-day-row{display:flex;align-items:center;gap:12px;padding:15px 4px;border-bottom:1px solid #edf1ed}
+.home-task-day-row>input{width:20px;height:20px;flex:0 0 20px;accent-color:var(--green)}
+.home-task-day-edit{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:5px;padding:2px 0;border:0;background:transparent;text-align:left;color:var(--ink);cursor:pointer}
+.home-task-day-name{font-size:15px;font-weight:600;overflow-wrap:anywhere}
 .home-task-day-edit.is-done .home-task-day-name{text-decoration:line-through;color:#9aa49f}
-.home-task-day-edit small{font-size:11px;color:var(--muted)}
-.home-task-day-empty{padding:28px 12px;text-align:center;color:var(--muted);font-size:13px}
-@media(max-width:600px){.home-task-day-sheet{padding:16px 18px calc(24px + env(safe-area-inset-bottom))}.home-task-day-list{max-height:58vh}}
+.home-task-day-edit small{font-size:12px;color:var(--muted)}
+.home-task-day-empty{padding:36px 12px;text-align:center;color:var(--muted);font-size:14px}
+@media(max-width:600px){.home-task-day-sheet{width:100%;min-height:min(420px,68vh);padding:16px 18px calc(24px + env(safe-area-inset-bottom));max-height:92vh}.home-task-day-list{max-height:65vh}}
 </style>
