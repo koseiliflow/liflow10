@@ -2196,7 +2196,7 @@ main:has(#home.show) .settings-trigger{width:46px;height:46px;background:#e4f3f0
 .home-calendar-card{max-width:850px;margin:0 auto 32px;padding:15px 16px 17px;border-radius:28px;background:rgba(255,255,255,.86);box-shadow:0 10px 34px rgba(67,93,117,.035)}
 .home-weekdays,.home-dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
 .home-weekdays{color:#9299ad;font-size:14px;padding:0 0 7px}
-.home-dates{align-items:center}
+.home-dates{align-items:center;padding-bottom:9px}
 .home-date{position:relative;justify-self:center;display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:50%;background:transparent;color:#9299ad;font-size:23px;font-weight:500}
 .home-date.is-selected{background:#293b5d;color:#fff}
 .home-date.is-today:not(.is-selected){background:#e2f4f1;color:#31465c}
@@ -2389,6 +2389,7 @@ main:has(#home.show) .settings-trigger{width:46px;height:46px;background:#e4f3f0
 #home.show .home-header-card.is-compact .home-weekdays{display:none}
 #home.show .home-header-card.is-compact .home-date{width:34px;height:34px;font-size:16px}
 #home.show .home-header-card.is-compact .home-date i{bottom:-3px;width:5px;height:5px}
+#home.show .home-header-card.is-compact .home-dates{padding-bottom:4px}
 @media(max-width:600px){
  #home.show .home-header-card{top:0}
  #home.show .home-header-card.is-compact{padding:calc(8px + env(safe-area-inset-top)) 12px 8px!important;margin-bottom:12px!important}
