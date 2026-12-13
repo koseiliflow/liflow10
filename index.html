@@ -1329,6 +1329,19 @@ function renderHome(){
   const t=entry.item;return `<label class="home-time-card home-task-card" style="${position}"><input type="checkbox" data-check="${t.id}" ${t.done?"checked":""}><span class="home-task-ring"></span><span class="home-agenda-copy"><b class="${t.done?"done":""}">${esc(t.title)}</b><small>${t.dueDate===dateKey?"今日が期限":t.plannedDate===dateKey?"今日のタスク":"期限超過"}</small></span></label>`
  }).join("");
  $("#homeSchedule").innerHTML=`<div class="home-timeline" style="height:${totalHeight}px"><div class="home-time-axis">${hourLabels}</div><div class="home-time-track">${axisLines}${cards}</div></div>`||'<div class="home-agenda-empty">この日の予定はありません</div>';
+ const homeTrack=$("#homeSchedule .home-time-track");
+ if(homeTrack){
+  homeTrack.ondragover=e=>{const payload=e.dataTransfer.getData("text/plain");if(!payload.startsWith("task:"))return;e.preventDefault();homeTrack.classList.add("home-drop-target");e.dataTransfer.dropEffect="move"};
+  homeTrack.ondragleave=e=>{if(!homeTrack.contains(e.relatedTarget))homeTrack.classList.remove("home-drop-target")};
+  homeTrack.ondrop=e=>{
+   const payload=e.dataTransfer.getData("text/plain");if(!payload.startsWith("task:"))return;e.preventDefault();homeTrack.classList.remove("home-drop-target");
+   const task=tasks.find(t=>String(t.id)===payload.slice(5));if(!task)return;
+   const rect=homeTrack.getBoundingClientRect(),raw=dayStart+(e.clientY-rect.top)/pxPerMinute,durationMinutes=Math.max(5,Number(task.minutes)||60);
+   const start=Math.max(dayStart,Math.min(dayEnd-durationMinutes,Math.round(raw/5)*5));task.plannedDate=dateKey;task.plannedTime=hm(start);
+   const linked=events.find(ev=>String(ev.taskId)===String(task.id));if(linked){linked.date=dateKey;linked.start=hm(start);linked.end=hm(start+durationMinutes);linked.allDay=false}
+   saveData();renderAll();
+  };
+ }
  $$("#homeSchedule [data-home-event]").forEach(el=>{el.onclick=()=>showEventDetail(el.dataset.homeEvent,el.dataset.homeDate)});
  $("#homeAddEvent").onclick=()=>openSheet(dateKey);
  $("#homeTaskSummaryTrigger").onclick=openHomeTaskDaySheet;
@@ -1351,7 +1364,7 @@ function renderTasks(){
     let delta=actual===0?'<span class="comparison-delta none">まだ計測なし</span>':actual>planned?`<span class="comparison-delta over">予定より ${formatElapsed(actual-planned)} 長い</span>`:actual<planned?`<span class="comparison-delta under">予定より ${formatElapsed(planned-actual)} 短い</span>`:'<span class="comparison-delta under">予定どおり</span>';
     let overdue=t.dueDate&&t.dueDate<key(today)&&!t.done;
     let meta=`<span class="tag-dot" style="${tagInline(t.tag)}">${esc(t.tag||"その他")}</span>${t.plannedDate?`<span>実施予定：${shortDate(t.plannedDate)}${t.allDay?"（終日）":""}</span>`:""}${t.dueDate?`<span class="${overdue?"late":""}">締め切り：${shortDate(t.dueDate)}${overdue?"（期限超過）":""}</span>`:""}`;
-    return `<div class="taskrow" data-task-search="${esc([t.title,t.tag||"その他",t.priority,t.plannedDate||"",t.dueDate||""].join(" ").toLowerCase())}"><input type="checkbox" data-taskcheck="${t.id}" ${t.done?"checked":""}><div class="taskname ${t.done?"done":""}">${esc(t.title)}<div class="muted" style="font-size:11px">${t.priority}優先</div><div class="task-meta">${meta}</div><div class="task-comparison"><div class="comparison-values"><span>予定 <b>${t.minutes}分</b></span><span>実績 <b>${actual?formatElapsed(actual):"0分00秒"}</b></span>${delta}</div><div class="progress compare-progress"><span style="width:${pct}%"></span></div></div></div>${t.done?'<span class="tag">完了</span>':`<button type="button" class="btn light small home-focus-btn icon-only" data-focus="${t.id}" aria-label="${esc(t.title)}を計測" title="このタスクを計測"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 1.5M9 2h6M12 2v3M19 6l1.5-1.5"></path></svg></button>`}<button class="btn light small" data-edit-task="${t.id}">編集</button><button class="btn ghost small" data-delete="${t.id}">削除</button></div>`
+    return `<div class="taskrow" draggable="true" data-task-drag="${t.id}" data-task-search="${esc([t.title,t.tag||"その他",t.priority,t.plannedDate||"",t.dueDate||""].join(" ").toLowerCase())}"><input type="checkbox" data-taskcheck="${t.id}" ${t.done?"checked":""}><div class="taskname ${t.done?"done":""}">${esc(t.title)}<div class="muted" style="font-size:11px">${t.priority}優先</div><div class="task-meta">${meta}</div><div class="task-comparison"><div class="comparison-values"><span>予定 <b>${t.minutes}分</b></span><span>実績 <b>${actual?formatElapsed(actual):"0分00秒"}</b></span>${delta}</div><div class="progress compare-progress"><span style="width:${pct}%"></span></div></div></div>${t.done?'<span class="tag">完了</span>':`<button type="button" class="btn light small home-focus-btn icon-only" data-focus="${t.id}" aria-label="${esc(t.title)}を計測" title="このタスクを計測"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 1.5M9 2h6M12 2v3M19 6l1.5-1.5"></path></svg></button>`}<button class="btn light small" data-edit-task="${t.id}">編集</button><button class="btn ghost small" data-delete="${t.id}">削除</button></div>`
   }).join("");
   const activeHtml=renderTaskRows(activeTasks);
   const completedHtml=renderTaskRows(completedTasks);
@@ -1372,7 +1385,8 @@ function renderTasks(){
     </details>`;
   const searchInput=$("#taskSearch");if(searchInput)searchInput.oninput=()=>{taskSearchTerm=searchInput.value.trim().toLowerCase();$$("#taskListContent [data-task-search]").forEach(row=>{row.hidden=!!taskSearchTerm&&!row.dataset.taskSearch.includes(taskSearchTerm)});};
   $$("[data-tasktag]").forEach(b=>b.onclick=()=>{selectedTaskTag=b.dataset.tasktag;renderTasks()});
-  $$("[data-taskcheck]").forEach(c=>c.onchange=()=>{tasks.find(t=>t.id==c.dataset.taskcheck).done=c.checked;renderAll()});
+  $("[data-task-drag]").forEach(el=>{el.ondragstart=e=>{const task=tasks.find(t=>String(t.id)===String(el.dataset.taskDrag));if(!task)return;timelineDragDuration=Math.max(5,Number(task.minutes)||60);e.dataTransfer.setData("text/plain","task:"+task.id);e.dataTransfer.effectAllowed="move";el.classList.add("is-dragging")};el.ondragend=()=>el.classList.remove("is-dragging")});
+  $("[data-taskcheck]").forEach(c=>c.onchange=()=>{tasks.find(t=>t.id==c.dataset.taskcheck).done=c.checked;renderAll()});
   $$("[data-edit-task]").forEach(b=>b.onclick=()=>openTaskEditor(b.dataset.editTask));
   $$("[data-delete]").forEach(b=>b.onclick=()=>{if(confirm("このタスクを削除しますか？")){tasks=tasks.filter(t=>String(t.id)!==String(b.dataset.delete));events=events.filter(ev=>String(ev.taskId)!==String(b.dataset.delete));renderAll()}});
   $$("[data-focus]").forEach(b=>b.onclick=()=>{switchView("focus");$("#timerSelect").value=b.dataset.focus;$("#timerTask").textContent=tasks.find(t=>t.id==b.dataset.focus)?.title||"学習";});
@@ -1584,13 +1598,17 @@ function renderHomeTaskDaySheet(){
  const dayTasks=getTasksForHomeDate(dateKey);
  list.innerHTML=dayTasks.length?dayTasks.map(t=>{
   const meta=[t.plannedDate?'実施予定 '+shortDate(t.plannedDate):'',t.dueDate?'期限 '+shortDate(t.dueDate):'',t.tag||'その他'].filter(Boolean).join(' · ');
-  return '<div class="home-task-day-row"><input type="checkbox" data-home-day-check="'+t.id+'" '+(t.done?'checked':'')+' aria-label="'+esc(t.title)+'を完了にする"><button type="button" class="home-task-day-edit '+(t.done?'is-done':'')+'" data-home-day-edit="'+t.id+'"><span class="home-task-day-name">'+esc(t.title)+'</span><small>'+esc(meta)+'</small></button></div>';
+  return '<div class="home-task-day-row"><input type="checkbox" data-home-day-check="'+t.id+'" '+(t.done?'checked':'')+' aria-label="'+esc(t.title)+'を完了にする"><button type="button" draggable="true" class="home-task-day-edit '+(t.done?'is-done':'')+'" data-home-day-edit="'+t.id+'"><span class="home-task-day-name">'+esc(t.title)+'</span><small>'+esc(meta)+'</small></button></div>';
  }).join(''):'<div class="home-task-day-empty">-</div>';
  $$('#homeTaskDayList [data-home-day-check]').forEach(input=>input.onchange=()=>{
   const task=tasks.find(t=>String(t.id)===String(input.dataset.homeDayCheck));
   if(task){task.done=input.checked;renderAll();renderHomeTaskDaySheet()}
  });
- $$('#homeTaskDayList [data-home-day-edit]').forEach(button=>button.onclick=()=>openTaskEditor(button.dataset.homeDayEdit));
+ $('#homeTaskDayList [data-home-day-edit]').forEach(button=>{
+  button.onclick=()=>openTaskEditor(button.dataset.homeDayEdit);
+  button.ondragstart=e=>{const task=tasks.find(t=>String(t.id)===String(button.dataset.homeDayEdit));if(!task)return;timelineDragDuration=Math.max(5,Number(task.minutes)||60);e.dataTransfer.setData("text/plain","task:"+task.id);e.dataTransfer.effectAllowed="move";button.classList.add("is-dragging")};
+  button.ondragend=()=>button.classList.remove('is-dragging');
+ });
 }
 function openHomeTaskDaySheet(){
  if(homeTaskDaySheet.classList.contains('is-open')){
@@ -2480,6 +2498,8 @@ main:has(#home.show) .settings-trigger{width:46px;height:46px;background:#e4f3f0
 #home.show .home-time-axis{position:relative}
 #home.show .home-hour-label{position:absolute;right:0;transform:translateY(-9px);color:#929bad;font-size:14px;line-height:1}
 #home.show .home-time-track{position:relative;min-width:0}
+#home.show .home-time-track.home-drop-target{background:color-mix(in srgb,var(--green) 7%,transparent);outline:2px dashed var(--accent-border);outline-offset:-2px;border-radius:12px}
+.is-dragging{opacity:.45;cursor:grabbing!important}
 #home.show .home-hour-line{position:absolute;left:0;right:0;height:1px;background:#e9edf2}
 #home.show .home-time-card{position:absolute;z-index:1;display:flex;align-items:center;gap:14px;min-width:0;min-height:0;margin:0;padding:12px 14px;border-radius:22px;border:1px solid transparent;text-align:left;overflow:hidden;box-shadow:0 8px 22px rgba(65,83,115,.045);cursor:pointer}
 #home.show .home-time-card.home-event-card{background:#e0f3ef!important;color:#293b55!important}
