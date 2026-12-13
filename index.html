@@ -620,7 +620,7 @@ main{flex:1;min-width:0;padding:32px clamp(18px,4vw,54px);max-width:1600px;margi
   </div>
   <div class="home-calendar-card"><div class="home-weekdays" id="homeWeekdays"></div><div class="home-dates" id="homeDates"></div></div>
 <div class="home-task-day-inline" id="homeTaskDaySheet" aria-labelledby="homeTaskDayTitle">
- <div class="home-task-day-inline-head"><div><h2 id="homeTaskDayTitle">この日のタスク</h2><p id="homeTaskDayDate" class="home-task-day-date"></p></div><button class="home-task-day-close" id="homeTaskDayClose" type="button" aria-label="閉じる">×</button></div>
+ <div class="home-task-day-inline-head"><div><h2 id="homeTaskDayTitle">Task</h2></div><button class="home-task-day-close" id="homeTaskDayClose" type="button" aria-label="閉じる">×</button></div>
  <div id="homeTaskDayList" class="home-task-day-list"></div>
 </div>
 </div>
@@ -1580,12 +1580,12 @@ function getTasksForHomeDate(dateKey){
 function renderHomeTaskDaySheet(){
  const dateKey=key(selectedHomeDate),list=$('#homeTaskDayList');
  if(!list)return;
- $('#homeTaskDayDate').textContent=selectedHomeDate.toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+
  const dayTasks=getTasksForHomeDate(dateKey);
  list.innerHTML=dayTasks.length?dayTasks.map(t=>{
   const meta=[t.plannedDate?'実施予定 '+shortDate(t.plannedDate):'',t.dueDate?'期限 '+shortDate(t.dueDate):'',t.tag||'その他'].filter(Boolean).join(' · ');
   return '<div class="home-task-day-row"><input type="checkbox" data-home-day-check="'+t.id+'" '+(t.done?'checked':'')+' aria-label="'+esc(t.title)+'を完了にする"><button type="button" class="home-task-day-edit '+(t.done?'is-done':'')+'" data-home-day-edit="'+t.id+'"><span class="home-task-day-name">'+esc(t.title)+'</span><small>'+esc(meta)+'</small></button></div>';
- }).join(''):'<div class="home-task-day-empty">この日のタスクはありません</div>';
+ }).join(''):'<div class="home-task-day-empty">-</div>';
  $$('#homeTaskDayList [data-home-day-check]').forEach(input=>input.onchange=()=>{
   const task=tasks.find(t=>String(t.id)===String(input.dataset.homeDayCheck));
   if(task){task.done=input.checked;renderAll();renderHomeTaskDaySheet()}
