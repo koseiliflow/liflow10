@@ -651,6 +651,13 @@ main{flex:1;min-width:0;padding:32px clamp(18px,4vw,54px);max-width:1600px;margi
 
 
 
+/* Keep monthly calendar cells borderless while preserving selected-day circles. */
+#monthGrid .daycell{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;border-radius:0!important}
+#monthGrid .daycell.today,#monthGrid .daycell.selected{background:transparent!important}
+#monthGrid .daycell .date{border:0!important;box-shadow:none!important}
+#monthGrid .daycell.today .date{background:#e2f6f3!important}
+#monthGrid .daycell.selected .date{background:#293f98!important}
+#monthGrid .daycell.dragover{outline:0!important;background:transparent!important}
 /* Monthly upper summary uses the same outer white header card as Home. */
 #month .month-reference-top.home-header-card{
  width:100%;max-width:850px;min-height:0;margin:0 auto 28px;
