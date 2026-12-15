@@ -573,6 +573,7 @@ main{flex:1;min-width:0;padding:32px clamp(18px,4vw,54px);max-width:1600px;margi
 
 /* Monthly calendar — reference layout */
 #month{position:relative;min-height:calc(100vh - 150px);padding:0 0 92px;color:#263b91}
+.app.month-active main>.top{display:none}
 #month .month-reference-top{display:grid;grid-template-columns:minmax(0,1fr) 54px;align-items:center;gap:20px;min-height:190px;padding:8px 4px 28px}
 #month .month-selected-summary{display:grid;grid-template-columns:94px 1px minmax(0,1fr);align-items:center;gap:24px;min-width:0}
 #month .month-selected-date{display:grid;gap:0;color:#263b91}
@@ -1324,7 +1325,7 @@ $("#showWeekView").onclick=()=>setScheduleMode("week");$("#showDayView").onclick
 $("#prevWeek").onclick=()=>{selectedDate=shiftDate(selectedDate,-7);saveData();renderWeek()};
 $("#nextWeek").onclick=()=>{selectedDate=shiftDate(selectedDate,7);saveData();renderWeek()};
 $("#thisWeek").onclick=()=>{selectedDate=new Date(today);saveData();renderWeek()};
-function switchView(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("show",v.id===name));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("#pageTitle").textContent=({home:"今日も、いい一日に。",tasks:"タスクを整理する。",day:"時間を、デザインする。",month:"先の予定まで見渡す。",focus:"目の前のことに、集中する。"})[name];if(name==="home")resetHomeHeader();if(name==="day")setScheduleMode(scheduleMode)}
+function switchView(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("show",v.id===name));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("#liflowApp").classList.toggle("month-active",name==="month");$("#pageTitle").textContent=({home:"今日も、いい一日に。",tasks:"タスクを整理する。",day:"時間を、デザインする。",month:"先の予定まで見渡す。",focus:"目の前のことに、集中する。"})[name];if(name==="home")resetHomeHeader();if(name==="day")setScheduleMode(scheduleMode)}
 $$(".nav button").forEach(b=>b.onclick=()=>switchView(b.dataset.view));$$("[data-go]").forEach(b=>b.onclick=()=>switchView(b.dataset.go));
 let homeScrollCompact=false;
 function getHomeScrollTop(){
@@ -1619,7 +1620,7 @@ function renderMonth(){
  $("#monthGrid").innerHTML=html;
  $$("[data-date]").forEach(cell=>{const select=()=>{selectedDate=new Date(cell.dataset.date+"T12:00:00");saveData();renderMonth()};cell.onclick=select;cell.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select()}}});
 }
-$("#monthOpenSettings").onclick=()=>$("#openSettings").click();$("#monthAddEvent").onclick=()=>$("#homeAddEvent").click();
+$("#monthOpenSettings").onclick=()=>$("#openSettings").click();$("#monthAddEvent").onclick=()=>openSheet(key(selectedDate));
 $("#prevMonth").onclick=()=>{monthDate.setMonth(monthDate.getMonth()-1);saveData();renderMonth()};$("#nextMonth").onclick=()=>{monthDate.setMonth(monthDate.getMonth()+1);saveData();renderMonth()};
 function renderTimerOptions(){let val=$("#timerSelect").value;$("#timerSelect").innerHTML='<option value="">フリー学習として記録</option>'+tasks.map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join("");$("#timerSelect").value=val}
 function displayTimer(){let sec=timer.elapsed+(timer.running?Math.floor((Date.now()-timer.start)/1000):0);$("#timerDisplay").textContent=`${String(Math.floor(sec/3600)).padStart(2,"0")}:${String(Math.floor(sec%3600/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`}
