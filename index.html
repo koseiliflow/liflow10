@@ -682,6 +682,28 @@ main{flex:1;min-width:0;padding:32px clamp(18px,4vw,54px);max-width:1600px;margi
  #month .month-reference-top.home-header-card{max-width:none;width:calc(100% + 2 * clamp(18px,3vw,44px));margin:0 calc(-1 * clamp(18px,3vw,44px)) 32px;border-radius:0 0 30px 30px;border-top:0}
 }
 
+
+/* Compact monthly header card height */
+#month .month-reference-top.home-header-card{
+ padding:13px 20px 14px;
+ margin-bottom:22px;
+}
+#month .month-reference-top .month-selected-summary{
+ padding:5px 10px;
+ min-height:72px;
+}
+#month .month-reference-top .month-settings{margin-top:0}
+@media(max-width:600px){
+ #month .month-reference-top.home-header-card{
+  padding:calc(42px + env(safe-area-inset-top)) 18px 14px;
+  margin-bottom:18px;
+ }
+ #month .month-reference-top .month-selected-summary{
+  padding:5px 0;
+  min-height:66px;
+ }
+}
+
 </style>
 </head>
 <body>
