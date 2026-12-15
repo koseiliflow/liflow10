@@ -649,6 +649,36 @@ main{flex:1;min-width:0;padding:32px clamp(18px,4vw,54px);max-width:1600px;margi
  #month .month-fab{width:66px;height:66px}
 }
 
+
+/* Monthly selected-day cards reuse the Home agenda card visual language. */
+#month .month-selected-events{display:flex;flex-direction:column;align-items:stretch;gap:9px}
+#month .month-selected-events .month-selected-card{position:relative;display:flex;width:100%;min-height:58px;height:auto;align-items:center;gap:11px;margin:0;padding:10px 13px;border-radius:17px;border:1px solid transparent;text-align:left;box-shadow:0 5px 15px rgba(65,83,115,.035);overflow:visible}
+#month .month-selected-events .home-event-card{background:#e0f3ef!important;color:#293b55!important}
+#month .month-selected-events .home-event-card:nth-of-type(even){background:#e9e4fb!important}
+#month .month-selected-events .home-task-card{background:#fff!important;border-color:#f0f2f6!important;color:#293b55!important}
+#month .month-selected-events .home-agenda-symbol{display:grid;place-items:center;width:27px;height:27px;flex:0 0 27px;color:#344967}
+#month .month-selected-events .home-agenda-symbol svg{width:25px;height:25px}
+#month .month-selected-events .home-agenda-copy b{display:block;font-size:14px;line-height:1.3;font-weight:550}
+#month .month-selected-events .home-agenda-copy small{display:block;margin-top:3px;color:#8d9aaf;font-size:12px;line-height:1.3}
+#month .month-selected-events .home-task-ring{width:25px;height:25px;flex:0 0 25px}
+#month .month-selected-events .home-task-card input{position:absolute;opacity:0;width:1px;height:1px}
+#month .month-selected-events .home-task-card input:checked+.home-task-ring{background:#69c4ae;border-color:#69c4ae;position:relative}
+#month .month-selected-events .home-task-card input:checked+.home-task-ring:after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:white;font-size:16px}
+#monthGrid .daycell{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;border-radius:0!important}
+#monthGrid .daycell.today,#monthGrid .daycell.selected{background:transparent!important}
+#monthGrid .daycell .date{border:0!important;box-shadow:none!important}
+#monthGrid .daycell.today .date{background:#e2f6f3!important}
+#monthGrid .daycell.selected .date{background:#293f98!important}
+#monthGrid .daycell.dragover{outline:0!important;background:transparent!important}
+@media(max-width:600px){
+ #month .month-selected-events .month-selected-card{min-height:48px;padding:8px 9px;gap:8px;border-radius:15px}
+ #month .month-selected-events .home-agenda-copy b{font-size:12px}
+ #month .month-selected-events .home-agenda-copy small{font-size:10px}
+ #month .month-selected-events .home-agenda-symbol{width:23px;height:23px;flex-basis:23px}
+ #month .month-selected-events .home-agenda-symbol svg{width:21px;height:21px}
+ #month .month-selected-events .home-task-ring{width:22px;height:22px;flex-basis:22px}
+}
+
 </style>
 </head>
 <body>
@@ -1793,7 +1823,15 @@ function renderMonth(){
   const selectedEvents=getEventsForDate(selectedKey);
   const selectedLinked=new Set(selectedEvents.filter(e=>e.taskId!=null).map(e=>String(e.taskId)));
   const summary=[...selectedEvents.map(e=>({title:e.title,time:e.allDay?"終日":(e.start&&e.end?e.start+" – "+e.end:(e.start||"")),tag:e.tag||"その他"})),...tasks.filter(t=>t.plannedDate===selectedKey&&!selectedLinked.has(String(t.id))).map(t=>({title:t.title,time:t.plannedTime||"",tag:t.tag||"勉強"}))].slice(0,3);
-  $("#monthSelectedEvents").innerHTML=summary.length?summary.map(item=>{const st=tagStyle(item.tag);return '<div class="month-summary-event"><span class="month-summary-dot" style="background:'+st.border+'"></span><div><b>'+esc(item.title)+'</b><small>'+esc(item.time)+'</small></div></div>'}).join(""):'<div class="month-summary-empty">予定はありません</div>';
+   const selectedPlanned=tasks.filter(t=>t.plannedDate===selectedKey);
+   const selectedDue=tasks.filter(t=>t.dueDate&&t.dueDate<=selectedKey&&!t.done&&!selectedPlanned.some(p=>String(p.id)===String(t.id)));
+   const selectedTaskItems=[...selectedPlanned,...selectedDue].filter(t=>!selectedLinked.has(String(t.id)));
+   const selectedCardItems=[...selectedEvents.map(e=>({kind:"event",event:e,title:e.title,detail:e.allDay?"終日":`${e.start||""}${e.end?" – "+e.end:""}`})),...selectedTaskItems.map(t=>({kind:"task",task:t,title:t.title,detail:t.dueDate===selectedKey?"今日が期限":t.plannedDate===selectedKey?"今日のタスク":"期限超過"}))];
+   $("#monthSelectedEvents").innerHTML=selectedCardItems.length?selectedCardItems.map(item=>{
+    if(item.kind==="event")return `<button type="button" class="home-time-card home-event-card month-selected-card" data-month-selected-event="${item.event.sourceId||item.event.id}" data-event-date="${selectedKey}"><span class="home-agenda-symbol"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h3M8 16.5h3"/></svg></span><span class="home-agenda-copy"><b>${esc(item.title)}</b><small>${esc(item.detail)}</small></span></button>`;
+    const t=item.task;return `<label class="home-time-card home-task-card month-selected-card"><input type="checkbox" data-check="${t.id}" ${t.done?"checked":""}><span class="home-task-ring"></span><span class="home-agenda-copy"><b class="${t.done?"done":""}">${esc(item.title)}</b><small>${esc(item.detail)}</small></span></label>`;
+   }).join(""):'<div class="month-summary-empty">予定はありません</div>';
+   $$("#monthSelectedEvents [data-month-selected-event]").forEach(card=>card.onclick=()=>showEventDetail(card.dataset.monthSelectedEvent,card.dataset.eventDate));
   const first=new Date(y,m,1),startDate=new Date(y,m,1-first.getDay()),last=new Date(y,m+1,0),count=Math.ceil((first.getDay()+last.getDate())/7)*7;
   let html=weekdays.map(x=>'<div class="weekday">'+x+'</div>').join("");
   for(let i=0;i<count;i++){
