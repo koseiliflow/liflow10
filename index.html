@@ -1764,21 +1764,58 @@ function renderDay(){
  $$('[data-event-card]').forEach(el=>{el.addEventListener('pointerdown',e=>e.stopPropagation());el.ondragstart=e=>{let ev=eventById(el.dataset.eventCard);timelineDragDuration=ev?duration(ev.start,ev.end):60;e.dataTransfer.setData('text/plain',`event:${el.dataset.eventCard}:${el.dataset.eventDate}`);e.dataTransfer.effectAllowed='move';el.ondragend=hideTimelineDragPreview};el.onclick=()=>showEventDetail(el.dataset.eventCard,el.dataset.eventDate)});
  bindLongPress(layer,e=>{let rect=layer.getBoundingClientRect(),raw=dayStart+(e.clientY-rect.top),start=Math.max(dayStart,Math.min(dayEnd-5,Math.round(raw/5)*5));openSheet(d,hm(start),hm(Math.min(start+60,dayEnd)))});
 }
-function renderMonth(){let y=monthDate.getFullYear(),m=monthDate.getMonth();$('#monthTitle').textContent=`${y}年 ${m+1}月`;let first=new Date(y,m,1),offset=first.getDay(),days=new Date(y,m+1,0).getDate();let html=['日','月','火','水','木','金','土'].map(x=>`<div class="weekday">${x}</div>`).join('');for(let i=0;i<offset;i++)html+='<div></div>';for(let n=1;n<=days;n++){let date=new Date(y,m,n),k=key(date),items=getEventsForDate(k).sort((a,b)=>(a.allDay?0:1)-(b.allDay?0:1)||(a.start||'').localeCompare(b.start||''));let taskEntries=getTaskAllDayEntries(k);let calendarCount=items.length+taskEntries.length;html+=`<div class="daycell ${k===key(today)?'today':''}" data-date="${k}"><div class="date">${n}</div>${items.slice(0,3).map(ev=>`<span class="calitem" draggable="true" data-month-event="${ev.sourceId}" data-event-date="${k}" style="${tagInline(ev.tag)}">${ev.allDay?"終日":esc(ev.start)} ${esc(ev.title)}</span>`).join('')}${taskEntries.slice(0,Math.max(0,3-items.length)).map(t=>`<span class="calitem" style="${tagInline(t.tag)}">終日 ${t._calendarLabel}：${esc(t.title)}</span>`).join('')}${calendarCount>3?`<small>+${calendarCount-3}</small>`:''}</div>`}$('#monthGrid').innerHTML=html;
- const monthPool=$('#monthTaskPool');
- if(monthPool){
+function renderMonth(){
+  const y=monthDate.getFullYear(),m=monthDate.getMonth(),selectedKey=key(selectedDate),todayKey=key(today);
+  const monthNames=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const weekdays=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  $("#monthTitle").textContent=monthNames[m]+" "+y;
+  $("#monthSelectedWeekday").textContent=weekdays[selectedDate.getDay()];
+  $("#monthSelectedDay").textContent=selectedDate.getDate();
+  const selectedEvents=getEventsForDate(selectedKey);
+  const selectedLinked=new Set(selectedEvents.filter(e=>e.taskId!=null).map(e=>String(e.taskId)));
+  const summary=[...selectedEvents.map(e=>({title:e.title,time:e.allDay?"終日":(e.start&&e.end?e.start+" – "+e.end:(e.start||"")),tag:e.tag||"その他"})),...tasks.filter(t=>t.plannedDate===selectedKey&&!selectedLinked.has(String(t.id))).map(t=>({title:t.title,time:t.plannedTime||"",tag:t.tag||"勉強"}))].slice(0,3);
+  $("#monthSelectedEvents").innerHTML=summary.length?summary.map(item=>{const st=tagStyle(item.tag);return '<div class="month-summary-event"><span class="month-summary-dot" style="background:'+st.border+'"></span><div><b>'+esc(item.title)+'</b><small>'+esc(item.time)+'</small></div></div>'}).join(""):'<div class="month-summary-empty">予定はありません</div>';
+  const first=new Date(y,m,1),startDate=new Date(y,m,1-first.getDay()),last=new Date(y,m+1,0),count=Math.ceil((first.getDay()+last.getDate())/7)*7;
+  let html=weekdays.map(x=>'<div class="weekday">'+x+'</div>').join("");
+  for(let i=0;i<count;i++){
+   const d=new Date(startDate);d.setDate(startDate.getDate()+i);const k=key(d),inMonth=d.getMonth()===m;
+   const dayEvents=getEventsForDate(k).sort((a,b)=>(a.allDay?0:1)-(b.allDay?0:1)||(a.start||"").localeCompare(b.start||""));
+   const linked=new Set(dayEvents.filter(e=>e.taskId!=null).map(e=>String(e.taskId)));
+   const entries=[...dayEvents.map(e=>({title:e.title,tag:e.tag||"その他",event:e})),...tasks.filter(t=>t.plannedDate===k&&!linked.has(String(t.id))).map(t=>({title:t.title,tag:t.tag||"勉強"}))];
+   html+='<div class="daycell '+(inMonth?"":"outside-month ")+(k===todayKey?"today ":"")+(k===selectedKey?"selected":"")+'" data-date="'+k+'" role="button" tabindex="0" aria-label="'+k+'"><div class="date">'+d.getDate()+'</div>'+entries.slice(0,2).map(item=>'<span class="calitem" '+(item.event?'draggable="true" data-month-event="'+item.event.sourceId+'" data-event-date="'+k+'" ':'')+'style="'+tagInline(item.tag)+'">'+esc(item.title)+'</span>').join("")+(entries.length>2?'<small class="more-items">+'+(entries.length-2)+'</small>':"")+'</div>';
+  }
+  $("#monthGrid").innerHTML=html;
+  const monthPool=$("#monthTaskPool");
+  if(monthPool){
    const allDraggableTasks=tasks.filter(t=>!t.done&&!events.some(ev=>String(ev.taskId)===String(t.id)));
-   const monthTags=[...new Set([...taskTags,...allDraggableTasks.map(t=>t.tag||'その他')])];
-   renderTaskTagPicker('monthTaskPoolFilters',monthTags,renderMonth);
+   const monthTags=[...new Set([...taskTags,...allDraggableTasks.map(t=>t.tag||"その他")])];
+   renderTaskTagPicker("monthTaskPoolFilters",monthTags,renderMonth);
    const draggableTasks=allDraggableTasks.filter(taskTagIsVisible);
-   monthPool.innerHTML=draggableTasks.map(t=>`<div class="draggable" draggable="true" data-month-task="${t.id}"><b>${esc(t.title)}</b><small>${t.minutes}分 · ${t.priority}優先 · ${esc(t.tag||"その他")}${t.plannedDate?` · 現在の実施日 ${shortDate(t.plannedDate)}${t.allDay?"（終日）":""}`:""}${t.dueDate?` · 締切 ${shortDate(t.dueDate)}`:""}</small></div>`).join("")||'<div class="empty">該当する未配置タスクはありません</div>';
-   $$('[data-month-task]').forEach(el=>{el.ondragstart=e=>{e.dataTransfer.setData('text/plain','task:'+el.dataset.monthTask);e.dataTransfer.effectAllowed='move'}});
- }
- $$('[data-date]').forEach(cell=>{cell.ondragover=e=>{e.preventDefault();cell.classList.add('dragover')};cell.ondragleave=()=>cell.classList.remove('dragover');cell.ondrop=e=>{e.preventDefault();cell.classList.remove('dragover');let payload=e.dataTransfer.getData('text/plain');if(payload.startsWith('event:')){let [,id,oldDate]=payload.split(':');moveEventToDate(id,cell.dataset.date,oldDate)}else if(payload.startsWith('task:')){let t=tasks.find(x=>String(x.id)===payload.slice(5));if(t){t.plannedDate=cell.dataset.date;let linked=events.find(ev=>String(ev.taskId)===String(t.id)&&(!ev.repeat||ev.repeat==='none'));if(t.allDay){events=events.filter(ev=>String(ev.taskId)!==String(t.id))}else if(linked){let dur=duration(linked.start,linked.end);linked.date=cell.dataset.date;linked.end=hm(Math.min(1439,mins(linked.start)+dur))}else{let start=540,end=start+t.minutes;if(end>24*60){start=Math.max(5*60,24*60-t.minutes);end=start+t.minutes}events.push({id:eventSeq++,taskId:t.id,title:t.title,date:cell.dataset.date,start:hm(start),end:hm(end),type:'task',tag:t.tag||'勉強',repeat:'none',skipDates:[]})}}renderAll()}};bindLongPress(cell,()=>openSheet(cell.dataset.date,'09:00','10:00'));cell.onclick=e=>{if(longPressFired)return;if(e.target.closest('[data-month-event]'))return;selectedDate=new Date(cell.dataset.date+'T12:00:00');switchView('day')}});
- $$('[data-month-event]').forEach(el=>{el.addEventListener('pointerdown',e=>e.stopPropagation());el.ondragstart=e=>{e.stopPropagation();e.dataTransfer.setData('text/plain',`event:${el.dataset.monthEvent}:${el.dataset.eventDate}`)};el.onclick=e=>{e.stopPropagation();showEventDetail(el.dataset.monthEvent,el.dataset.eventDate)}})
+   monthPool.innerHTML=draggableTasks.map(t=>'<div class="draggable" draggable="true" data-month-task="'+t.id+'"><b>'+esc(t.title)+'</b><small>'+t.minutes+'分 · '+t.priority+'優先 · '+esc(t.tag||"その他")+(t.plannedDate?' · 現在の実施日 '+shortDate(t.plannedDate)+(t.allDay?"（終日）":""):"")+(t.dueDate?' · 締切 '+shortDate(t.dueDate):"")+'</small></div>').join("")||'<div class="empty">該当する未配置タスクはありません</div>';
+   $$("[data-month-task]").forEach(el=>{el.ondragstart=e=>{e.dataTransfer.setData("text/plain","task:"+el.dataset.monthTask);e.dataTransfer.effectAllowed="move"}});
+  }
+  $$("#monthGrid [data-date]").forEach(cell=>{
+   cell.ondragover=e=>{e.preventDefault();cell.classList.add("dragover")};
+   cell.ondragleave=()=>cell.classList.remove("dragover");
+   cell.ondrop=e=>{
+    e.preventDefault();cell.classList.remove("dragover");const payload=e.dataTransfer.getData("text/plain");
+    if(payload.startsWith("event:")){const [,id,oldDate]=payload.split(":");moveEventToDate(id,cell.dataset.date,oldDate)}
+    else if(payload.startsWith("task:")){
+     const t=tasks.find(x=>String(x.id)===payload.slice(5));
+     if(t){t.plannedDate=cell.dataset.date;const linked=events.find(ev=>String(ev.taskId)===String(t.id)&&(!ev.repeat||ev.repeat==="none"));
+      if(t.allDay){events=events.filter(ev=>String(ev.taskId)!==String(t.id))}
+      else if(linked){const dur=duration(linked.start,linked.end);linked.date=cell.dataset.date;linked.end=hm(Math.min(1439,mins(linked.start)+dur))}
+      else{let start=540,end=start+t.minutes;if(end>24*60){start=Math.max(5*60,24*60-t.minutes);end=start+t.minutes}events.push({id:eventSeq++,taskId:t.id,title:t.title,date:cell.dataset.date,start:hm(start),end:hm(end),type:"task",tag:t.tag||"勉強",repeat:"none",skipDates:[]})}
+     }
+    }
+    renderAll();
+   };
+   bindLongPress(cell,()=>openSheet(cell.dataset.date,"09:00","10:00"));
+   cell.onclick=e=>{if(longPressFired||e.target.closest("[data-month-event]"))return;selectedDate=new Date(cell.dataset.date+"T12:00:00");saveData();renderMonth()};
+   cell.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectedDate=new Date(cell.dataset.date+"T12:00:00");saveData();renderMonth()}};
+  });
+  $$("[data-month-event]").forEach(el=>{el.addEventListener("pointerdown",e=>e.stopPropagation());el.ondragstart=e=>{e.stopPropagation();e.dataTransfer.setData("text/plain","event:"+el.dataset.monthEvent+":"+el.dataset.eventDate);e.dataTransfer.effectAllowed="move"};el.onclick=e=>{e.stopPropagation();showEventDetail(el.dataset.monthEvent,el.dataset.eventDate)}});
 }
-
-
 /* iPhone: edge-swipe task drawer + touch drag-and-drop */
 (()=>{
  const drawer=$('#mobileTaskDrawer'),backdrop=$('#mobileTaskDrawerBackdrop'),list=$('#mobileTaskDrawerList');
