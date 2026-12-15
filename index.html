@@ -824,11 +824,11 @@ main{flex:1;min-width:0;padding:32px clamp(18px,4vw,54px);max-width:1600px;margi
 <aside class="sidebar">
 <div class="brand">Liflow<span>.</span></div><div class="sub">LIFE ORGANIZER</div>
 <nav class="nav">
-<button class="active" data-view="home"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5.5 9v11h13V9"/><path d="M9.5 20v-6h5v6"/></svg><span class="label">ホーム</span></button>
+<button class="active" data-view="home"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5.5 9v11h13V9"/><path d="M9.5 20v-6h5v6"/></svg><span class="label">Home</span></button>
 <button data-view="day"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h3M8 16.5h3M14 13h2.5"/></svg><span class="label">スケジュール</span></button>
-<button data-view="month"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="17" rx="2.5"/><path d="M8 4v17M14 4v17M3.5 10h17M3.5 15.5h17"/></svg><span class="label">マンスリー</span></button>
-<button data-view="tasks"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.5" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M8.5 11l2 2 5-5M8.5 17h7"/></svg><span class="label">タスク</span></button>
-<button data-view="focus"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M22 12h-3M12 22v-3M2 12h3"/></svg><span class="label">フォーカス</span></button>
+<button data-view="month"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h2M13 13h3M8 16.5h2"/></svg><span class="label">Calendar</span></button>
+<button data-view="tasks"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.5" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M8.5 11l2 2 5-5M8.5 17h7"/></svg><span class="label">Task</span></button>
+<button data-view="focus"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M22 12h-3M12 22v-3M2 12h3"/></svg><span class="label">Time</span></button>
 </nav>
 
 </aside>
@@ -2919,4 +2919,63 @@ body:has(.app.month-active){background:#f7f8ff}
  .app.month-active #month .month-reference-top.home-header-card{min-height:300px;padding-top:calc(82px + env(safe-area-inset-top))!important;padding-bottom:38px!important}
  .app.month-active #monthGrid.monthgrid{grid-auto-rows:clamp(92px,8.2dvh,122px)}
  .app.month-active #monthGrid .daycell .date{width:44px;height:44px;font-size:21px}
+}
+
+
+/* Final proportional correction: reference is a 432 × 864 CSS-pixel phone layout */
+@media(max-width:600px){
+ body:has(#liflowApp.month-active){background:#f7f8ff!important}
+ #liflowApp.month-active{background:#f7f8ff!important}
+ #liflowApp.month-active main{padding:0 0 calc(92px + env(safe-area-inset-bottom))!important;background:#f7f8ff}
+ #liflowApp.month-active .sidebar{height:76px;bottom:calc(12px + env(safe-area-inset-bottom));left:16px;right:16px;padding:7px 9px;border-radius:40px}
+ #liflowApp.month-active .nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+ #liflowApp.month-active .nav button[data-view="day"]{display:none}
+ #liflowApp.month-active .nav button{min-height:60px;height:60px;gap:4px;font-size:10px;border-radius:28px}
+ #liflowApp.month-active .nav .nav-icon{width:23px;height:23px;flex-basis:23px}
+ #liflowApp.month-active .nav .label{font-size:10px}
+ #liflowApp.month-active #month{
+  width:100%;max-width:none;min-height:100dvh;padding:0 0 100px!important;
+  background:#f7f8ff;color:#263b91;box-sizing:border-box
+ }
+ #liflowApp.month-active #month .month-reference-top.home-header-card{
+  box-sizing:border-box;width:100%;max-width:none;height:205px;min-height:205px;
+  margin:0 0 22px!important;padding:calc(56px + env(safe-area-inset-top)) 7.5vw 18px!important;
+  grid-template-columns:minmax(0,1fr) 38px;gap:10px;align-items:center;
+  border:0;border-radius:0 0 20px 20px;background:rgba(255,255,255,.78);box-shadow:none
+ }
+ #liflowApp.month-active #month .month-selected-summary{grid-template-columns:54px 1px minmax(0,1fr);gap:14px}
+ #liflowApp.month-active #month .month-selected-weekday{font-size:14px;line-height:1.2;font-weight:400}
+ #liflowApp.month-active #month .month-selected-day{font-size:32px;line-height:1.08;letter-spacing:-1px;font-weight:400}
+ #liflowApp.month-active #month .month-summary-divider{height:64px;width:1px}
+ #liflowApp.month-active #month .month-selected-events{gap:6px}
+ #liflowApp.month-active #month .month-summary-event{grid-template-columns:10px minmax(0,1fr);gap:9px}
+ #liflowApp.month-active #month .month-summary-dot{width:10px;height:10px;margin-top:3px}
+ #liflowApp.month-active #month .month-summary-event b{font-size:12px;line-height:1.25;font-weight:400}
+ #liflowApp.month-active #month .month-summary-event small{font-size:11px;line-height:1.25}
+ #liflowApp.month-active #month .month-settings{width:38px;height:38px;align-self:start;margin-top:0}
+ #liflowApp.month-active #month .month-settings svg{width:21px;height:21px}
+ #liflowApp.month-active #month .month-card{width:100%;max-width:none;margin:0;padding:0 5.2vw;box-sizing:border-box}
+ #liflowApp.month-active #month .month-toolbar{grid-template-columns:34px minmax(0,1fr) 34px;margin:0 0 16px}
+ #liflowApp.month-active #month .month-toolbar button{font-size:31px;line-height:1;padding:0}
+ #liflowApp.month-active #month .month-toolbar strong{font-size:22px;line-height:1.2;font-weight:400;letter-spacing:-.4px}
+ #liflowApp.month-active #monthGrid.monthgrid{
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:30px;
+  grid-auto-rows:clamp(70px,8.45dvh,82px);gap:0 2px;align-content:start
+ }
+ #liflowApp.month-active #monthGrid .weekday{font-size:14px;font-weight:400;padding:4px 0 8px;color:#aaa4e4}
+ #liflowApp.month-active #monthGrid .daycell{height:auto;min-height:0;padding:0 0 3px;overflow:hidden;background:transparent;border:0;border-radius:0;box-shadow:none}
+ #liflowApp.month-active #monthGrid .daycell .date{width:34px;height:34px;margin:0 auto 3px;font-size:18px;font-weight:400}
+ #liflowApp.month-active #monthGrid .daycell.today .date{background:#e2f6f3!important;color:#263b91}
+ #liflowApp.month-active #monthGrid .daycell.selected .date{background:#293f98!important;color:#fff}
+ #liflowApp.month-active #monthGrid .daycell .calitem{
+  display:block;width:max-content;max-width:100%;height:16px;min-height:16px;
+  margin:2px auto 0;padding:1px 7px;border:0;border-radius:14px;
+  font-size:8px;line-height:14px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+ }
+ #liflowApp.month-active #monthGrid .daycell small{font-size:7px;line-height:9px}
+ #liflowApp.month-active #month .month-fab{
+  right:14px;bottom:calc(102px + env(safe-area-inset-bottom));width:55px;height:55px;
+  background:#8de0d3;box-shadow:0 3px 10px #7187b533
+ }
+ #liflowApp.month-active #month .month-fab svg{width:26px;height:26px}
 }
