@@ -570,6 +570,65 @@ main{flex:1;min-width:0;padding:32px clamp(18px,4vw,54px);max-width:1600px;margi
  .home-task-day-inline .home-task-day-row{padding:13px 2px}
 }
 
+
+/* Monthly calendar — reference layout */
+#month{position:relative;min-height:calc(100vh - 150px);padding:0 0 92px;color:#263b91}
+#month .month-reference-top{display:grid;grid-template-columns:minmax(0,1fr) 54px;align-items:center;gap:20px;min-height:190px;padding:8px 4px 28px}
+#month .month-selected-summary{display:grid;grid-template-columns:94px 1px minmax(0,1fr);align-items:center;gap:24px;min-width:0}
+#month .month-selected-date{display:grid;gap:0;color:#263b91}
+#month .month-selected-weekday{font-size:20px;line-height:1.3;font-weight:500}
+#month .month-selected-day{font-size:52px;line-height:1.12;font-weight:400;letter-spacing:-2px}
+#month .month-summary-divider{height:94px;width:1px;background:#aaa2e7}
+#month .month-selected-events{display:grid;gap:10px;min-width:0}
+#month .month-summary-event{display:grid;grid-template-columns:14px minmax(0,1fr);gap:12px;align-items:start;min-width:0;color:#263b91}
+#month .month-summary-dot{width:13px;height:13px;border-radius:50%;margin-top:5px}
+#month .month-summary-event b{display:block;font-size:17px;font-weight:500;line-height:1.3;overflow-wrap:anywhere}
+#month .month-summary-event small{display:block;color:#a09be0;font-size:14px;line-height:1.35}
+#month .month-summary-empty{font-size:14px;color:#aaa6d7}
+#month .month-settings{width:52px;height:52px;border-radius:50%;background:#e8f7f6;color:#263b91;display:grid;place-items:center}
+#month .month-settings svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#month .month-card{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
+#month .month-toolbar{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;margin:0 0 22px}
+#month .month-toolbar button{background:transparent;color:#263b91;font-size:34px;line-height:1;padding:4px}
+#month .month-toolbar strong{text-align:center;font-size:30px;font-weight:500;letter-spacing:-.7px;color:#263b91}
+#monthGrid.monthgrid{grid-template-columns:repeat(7,minmax(0,1fr));gap:0 8px;align-items:start}
+#monthGrid .weekday{font-size:17px;color:#aaa4e4;font-weight:500;padding:12px 0 22px}
+#monthGrid .daycell{position:relative;min-height:118px;height:auto;overflow:visible;background:transparent;border:0;border-radius:0;padding:0 2px 8px;text-align:center;color:#263b91;cursor:pointer}
+#monthGrid .daycell .date{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 5px;border-radius:50%;font-size:22px;font-weight:400;line-height:1}
+#monthGrid .daycell.outside-month .date{color:#aaa4e4}
+#monthGrid .daycell.today .date{background:#e2f6f3;color:#263b91}
+#monthGrid .daycell.selected .date{background:#293f98;color:#fff}
+#monthGrid .daycell .calitem{display:block;width:max-content;max-width:100%;margin:4px auto 0;padding:4px 10px;border:0;border-radius:20px;font-size:10px;line-height:1.45;font-weight:500;text-align:center;white-space:nowrap}
+#monthGrid .daycell .more-items{display:block;margin-top:2px;color:#8f91bd;font-size:9px}
+#month .month-task-pool{margin-top:28px;border-top:1px solid #e9e9f5}
+#month .month-fab{position:fixed;z-index:20;right:max(28px,calc((100vw - 760px)/2));bottom:112px;width:76px;height:76px;border-radius:50%;background:#8de0d3;color:white;box-shadow:0 5px 16px #7187b533;display:grid;place-items:center}
+#month .month-fab svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media(max-width:600px){
+ #month{min-height:calc(100dvh - 70px);padding:0 0 95px}
+ #month .month-reference-top{min-height:190px;padding:4px 2px 24px;grid-template-columns:minmax(0,1fr) 48px;gap:10px}
+ #month .month-selected-summary{grid-template-columns:72px 1px minmax(0,1fr);gap:16px}
+ #month .month-selected-weekday{font-size:17px}
+ #month .month-selected-day{font-size:46px}
+ #month .month-summary-divider{height:88px}
+ #month .month-selected-events{gap:8px}
+ #month .month-summary-event{grid-template-columns:11px minmax(0,1fr);gap:9px}
+ #month .month-summary-dot{width:11px;height:11px}
+ #month .month-summary-event b{font-size:14px}
+ #month .month-summary-event small{font-size:12px}
+ #month .month-settings{width:44px;height:44px}
+ #month .month-toolbar{grid-template-columns:38px 1fr 38px;margin-bottom:16px}
+ #month .month-toolbar button{font-size:30px}
+ #month .month-toolbar strong{font-size:24px}
+ #monthGrid.monthgrid{grid-template-columns:repeat(7,minmax(0,1fr));gap:0 2px}
+ #monthGrid .weekday{font-size:14px;padding:10px 0 18px}
+ #monthGrid .daycell{min-height:112px;padding:0 1px 6px}
+ #monthGrid .daycell .date{width:42px;height:42px;font-size:20px;margin-bottom:4px}
+ #monthGrid .daycell .calitem{font-size:8px;padding:3px 6px;margin-top:3px}
+ #month .month-fab{right:24px;bottom:94px;width:66px;height:66px}
+ #month .month-task-pool{margin-top:20px}
+}
+@media(min-width:601px){#month .month-reference-top,#month .month-card{max-width:900px;margin-left:auto;margin-right:auto}#monthGrid .daycell{min-height:126px}}
+
 </style>
 </head>
 <body>
@@ -657,7 +716,7 @@ main{flex:1;min-width:0;padding:32px clamp(18px,4vw,54px);max-width:1600px;margi
 <div class="day-layout"><div class="card task-pool"><h2>未配置のタスク</h2><div id="taskPoolFilters" class="task-pool-filters"></div><div id="taskPool"></div></div><div class="timeline"><div class="timeline-head"><b>1日のタイムライン</b><span class="muted">05:00 — 24:00</span></div><div id="allDayEvents" style="padding:0 10px"></div><div id="timeSlots" class="timeline-body"></div></div></div>
 </section>
 <section id="month" class="view">
-<div class="card"><div class="toolbar"><button class="btn light small" id="prevMonth">←</button><strong id="monthTitle"></strong><button class="btn light small" id="nextMonth">→</button></div><div class="monthgrid" id="monthGrid"></div><div class="month-task-pool"><div class="sectionhead"><h3>タスクを日付に配置</h3><span class="muted">ドラッグ＆ドロップ</span><div id="monthTaskPoolFilters" class="task-tag-picker"></div></div><div id="monthTaskPool" class="month-task-list"></div></div></div>
+<div class="month-reference-top"><div class="month-selected-summary"><div class="month-selected-date"><span class="month-selected-weekday" id="monthSelectedWeekday"></span><span class="month-selected-day" id="monthSelectedDay"></span></div><span class="month-summary-divider"></span><div class="month-selected-events" id="monthSelectedEvents"></div></div><button type="button" class="month-settings" id="monthOpenSettings" aria-label="設定を開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Z"/><path d="m19.4 15 .05.05a1.8 1.8 0 0 1-2.55 2.55l-.05-.05a1.8 1.8 0 0 0-3.07 1.27v.15a1.8 1.8 0 0 1-3.6 0v-.08a1.8 1.8 0 0 0-3.07-1.27l-.05.05a1.8 1.8 0 1 1-2.55-2.55l.05-.05a1.8 1.8 0 0 0-1.27-3.07h-.15a1.8 1.8 0 0 1 0-3.6h.08a1.8 1.8 0 0 0 1.27-3.07l-.05-.05a1.8 1.8 0 1 1 2.55-2.55l.05.05a1.8 1.8 0 0 0 3.07-1.27v-.15a1.8 1.8 0 0 1 3.6 0v.08a1.8 1.8 0 0 0 3.07 1.27l.05-.05a1.8 1.8 0 1 1 2.55 2.55l-.05.05a1.8 1.8 0 0 0 1.27 3.07h.15a1.8 1.8 0 0 1 0 3.6h-.08A1.8 1.8 0 0 0 19.4 15Z"/></svg></button></div><div class="month-card"><div class="month-toolbar"><button type="button" id="prevMonth" aria-label="前の月">‹</button><strong id="monthTitle"></strong><button type="button" id="nextMonth" aria-label="次の月">›</button></div><div class="monthgrid" id="monthGrid"></div><div class="month-task-pool"><div class="sectionhead"><h3>タスクを日付に配置</h3><span class="muted">ドラッグ＆ドロップ</span><div id="monthTaskPoolFilters" class="task-tag-picker"></div></div><div id="monthTaskPool" class="month-task-list"></div></div></div><button type="button" class="month-fab" id="monthAddEvent" aria-label="予定を追加"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 </section>
 <section id="focus" class="view">
 <div class="grid">
@@ -1538,7 +1597,29 @@ function renderDay(){
   });
 }
 $("#prevDay").onclick=()=>{selectedDate.setDate(selectedDate.getDate()-1);saveData();renderDay()};$("#nextDay").onclick=()=>{selectedDate.setDate(selectedDate.getDate()+1);saveData();renderDay()};$("#todayBtn").onclick=()=>{selectedDate=new Date(today);saveData();renderDay()};
-function renderMonth(){let y=monthDate.getFullYear(),m=monthDate.getMonth();$("#monthTitle").textContent=`${y}年 ${m+1}月`;let first=new Date(y,m,1),offset=first.getDay(),days=new Date(y,m+1,0).getDate();let html=["日","月","火","水","木","金","土"].map(x=>`<div class="weekday">${x}</div>`).join("");for(let i=0;i<offset;i++)html+='<div></div>';for(let n=1;n<=days;n++){let d=new Date(y,m,n),k=key(d),items=getEventsForDate(k).sort((a,b)=>(a.allDay?0:1)-(b.allDay?0:1)||(a.start||'').localeCompare(b.start||''));html+=`<div class="daycell ${k===key(today)?"today":""}" data-date="${k}"><div class="date">${n}</div>${items.slice(0,2).map(e=>`<span class="calitem" style="${tagInline(e.tag)}">${e.allDay?"終日":esc(e.start)} ${esc(e.title)}${e.isRecurring?" ↻":""}</span>`).join("")}${tasks.filter(t=>t.allDay&&t.plannedDate===k&&!items.some(e=>String(e.taskId)===String(t.id))).slice(0,Math.max(0,2-items.length)).map(t=>`<span class="calitem" style="${tagInline(t.tag)}">終日 ${esc(t.title)}</span>`).join("")}${items.length>2?`<small>+${items.length-2}</small>`:""}</div>`}$("#monthGrid").innerHTML=html;$$("[data-date]").forEach(c=>c.onclick=()=>{selectedDate=new Date(c.dataset.date+"T12:00:00");switchView("day")})}
+function renderMonth(){
+ const y=monthDate.getFullYear(),m=monthDate.getMonth(),selectedKey=key(selectedDate),todayKey=key(today);
+ const monthNames=["January","February","March","April","May","June","July","August","September","October","November","December"];
+ const weekdays=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+ $("#monthTitle").textContent=monthNames[m]+" "+y;
+ $("#monthSelectedWeekday").textContent=weekdays[selectedDate.getDay()];$("#monthSelectedDay").textContent=selectedDate.getDate();
+ const selectedEvents=getEventsForDate(selectedKey);
+ const linkedTaskIds=new Set(selectedEvents.filter(e=>e.taskId!=null).map(e=>String(e.taskId)));
+ const summary=[...selectedEvents.map(e=>({title:e.title,time:e.allDay?"終日":(e.start&&e.end?e.start+" – "+e.end:(e.start||"" )),tag:e.tag||"その他"})),...tasks.filter(t=>t.plannedDate===selectedKey&&!linkedTaskIds.has(String(t.id))).map(t=>({title:t.title,time:t.plannedTime||"",tag:t.tag||"勉強"}))].slice(0,3);
+ $("#monthSelectedEvents").innerHTML=summary.length?summary.map(item=>{const st=tagStyle(item.tag);return '<div class="month-summary-event"><span class="month-summary-dot" style="background:'+st.border+'"></span><div><b>'+esc(item.title)+'</b><small>'+esc(item.time)+'</small></div></div>'}).join(""):'<div class="month-summary-empty">予定はありません</div>';
+ const first=new Date(y,m,1),startDate=new Date(y,m,1-first.getDay()),last=new Date(y,m+1,0),count=Math.ceil((first.getDay()+last.getDate())/7)*7;
+ let html=weekdays.map(x=>'<div class="weekday">'+x+'</div>').join("");
+ for(let i=0;i<count;i++){
+  const d=new Date(startDate);d.setDate(startDate.getDate()+i);const k=key(d),inMonth=d.getMonth()===m;
+  const dayEvents=getEventsForDate(k).sort((a,b)=>(a.allDay?0:1)-(b.allDay?0:1)||(a.start||"").localeCompare(b.start||""));
+  const linked=new Set(dayEvents.filter(e=>e.taskId!=null).map(e=>String(e.taskId)));
+  const entries=[...dayEvents.map(e=>({title:e.title,tag:e.tag||"その他"})),...tasks.filter(t=>t.plannedDate===k&&!linked.has(String(t.id))).map(t=>({title:t.title,tag:t.tag||"勉強"}))];
+  html+='<div class="daycell '+(inMonth?"":"outside-month ")+(k===todayKey?"today ":"")+(k===selectedKey?"selected":"")+'" data-date="'+k+'" role="button" tabindex="0" aria-label="'+k+'"><div class="date">'+d.getDate()+'</div>'+entries.slice(0,2).map(item=>'<span class="calitem" style="'+tagInline(item.tag)+'">'+esc(item.title)+'</span>').join("")+(entries.length>2?'<small class="more-items">+'+(entries.length-2)+'</small>':"")+'</div>';
+ }
+ $("#monthGrid").innerHTML=html;
+ $$("[data-date]").forEach(cell=>{const select=()=>{selectedDate=new Date(cell.dataset.date+"T12:00:00");saveData();renderMonth()};cell.onclick=select;cell.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select()}}});
+}
+$("#monthOpenSettings").onclick=()=>$("#openSettings").click();$("#monthAddEvent").onclick=()=>$("#homeAddEvent").click();
 $("#prevMonth").onclick=()=>{monthDate.setMonth(monthDate.getMonth()-1);saveData();renderMonth()};$("#nextMonth").onclick=()=>{monthDate.setMonth(monthDate.getMonth()+1);saveData();renderMonth()};
 function renderTimerOptions(){let val=$("#timerSelect").value;$("#timerSelect").innerHTML='<option value="">フリー学習として記録</option>'+tasks.map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join("");$("#timerSelect").value=val}
 function displayTimer(){let sec=timer.elapsed+(timer.running?Math.floor((Date.now()-timer.start)/1000):0);$("#timerDisplay").textContent=`${String(Math.floor(sec/3600)).padStart(2,"0")}:${String(Math.floor(sec%3600/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`}
