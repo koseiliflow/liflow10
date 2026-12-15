@@ -774,6 +774,26 @@ main{flex:1;min-width:0;padding:32px clamp(18px,4vw,54px);max-width:1600px;margi
  #monthGrid .daycell{height:auto!important;overflow:hidden!important}
 }
 
+
+/* Monthly selected-day card reaches the top edge of the screen */
+.app.month-active main{
+ padding-top:0!important;
+}
+#month .month-reference-top.home-header-card{
+ margin-top:0!important;
+ border-top:0!important;
+ border-radius:0 0 24px 24px!important;
+}
+@media(max-width:850px){
+ .app.month-active main{padding-top:0!important}
+ #month .month-reference-top.home-header-card{
+  width:calc(100% + 26px)!important;
+  margin-left:-13px!important;
+  margin-right:-13px!important;
+  border-radius:0 0 20px 20px!important;
+ }
+}
+
 </style>
 </head>
 <body>
