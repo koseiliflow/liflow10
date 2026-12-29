@@ -2287,12 +2287,37 @@ body:has(#liflowApp.month-active){
 }
 </style>
 <style id="liflow-month-agenda-overview">
-#liflowApp.month-active #monthGrid .daycell .date{width:28px!important;height:28px!important;margin:0 auto 1px!important;font-size:16px!important}
-#liflowApp.month-active #monthGrid .month-day-items{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:2px!important;width:100%!important;min-width:0!important;padding:0 2px!important}
-#liflowApp.month-active #monthGrid .month-day-item{display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;border-radius:3px!important;padding:2px 3px!important;background:color-mix(in srgb,var(--month-event-color) 17%,#FFFFFF)!important;border-left:2px solid var(--month-event-color)!important;color:#344B43!important;font-size:9px!important;font-weight:550!important;line-height:10px!important;height:14px!important;text-align:left!important}
+/* Compact event labels to fit the existing fixed-height month grid. */
+#liflowApp.month-active #monthGrid .daycell{
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+ align-items:stretch!important;justify-content:flex-start!important;
+ overflow:hidden!important;padding:0 1px 1px!important;
+}
+#liflowApp.month-active #monthGrid .daycell .date{
+ flex:0 0 22px!important;width:22px!important;height:22px!important;
+ min-height:22px!important;margin:0 auto 1px!important;font-size:14px!important;
+ line-height:22px!important;
+}
+#liflowApp.month-active #monthGrid .month-day-items{
+ display:flex!important;flex:0 0 auto!important;flex-direction:column!important;
+ align-items:stretch!important;gap:1px!important;width:100%!important;
+ min-width:0!important;padding:0 1px!important;overflow:hidden!important;
+}
+#liflowApp.month-active #monthGrid .month-day-item{
+ display:block!important;box-sizing:border-box!important;flex:0 0 10px!important;
+ width:100%!important;min-width:0!important;height:10px!important;min-height:10px!important;
+ overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+ border-radius:2px!important;padding:0 2px!important;
+ background:color-mix(in srgb,var(--month-event-color) 17%,#FFFFFF)!important;
+ border-left:2px solid var(--month-event-color)!important;color:#344B43!important;
+ font-size:7px!important;font-weight:550!important;line-height:9px!important;text-align:left!important;
+}
 #liflowApp.month-active #monthGrid .daycell.outside-month .month-day-item{opacity:.55!important}
-#liflowApp.month-active #monthGrid .daycell .more-items{display:block!important;text-align:left!important;padding-left:4px!important;margin-top:1px!important;font-size:8px!important;line-height:9px!important}
-@media(max-width:600px){#liflowApp.month-active #monthGrid .month-day-items{gap:1px!important;padding:0 1px!important}#liflowApp.month-active #monthGrid .month-day-item{height:12px!important;padding:1px 2px!important;border-radius:2px!important;font-size:7px!important;line-height:10px!important;border-left-width:2px!important}#liflowApp.month-active #monthGrid .daycell .more-items{font-size:7px!important;line-height:8px!important;padding-left:2px!important}}
+#liflowApp.month-active #monthGrid .daycell .more-items{
+ display:block!important;flex:0 0 7px!important;height:7px!important;min-height:7px!important;
+ overflow:hidden!important;text-align:left!important;padding-left:2px!important;
+ margin:0!important;font-size:7px!important;line-height:7px!important;
+}
 </style>
 
 </head>
