@@ -2071,6 +2071,95 @@ body{color:#344B43}
  #monthGrid .month-day-dot{width:7px!important;height:7px!important;flex-basis:7px!important}
 }
 </style>
+
+<style id="liflow-month-home-theme">
+/* Monthly page: use the same Mint × Light visual language as Home.
+   Keep all existing dimensions, spacing, layout and interactions unchanged. */
+body:has(#liflowApp.month-active),
+#liflowApp.month-active,
+#liflowApp.month-active main,
+#liflowApp.month-active #month{
+ background:#F6F9F7!important;
+ color:#344B43!important;
+}
+#liflowApp.month-active #month .month-reference-top.home-header-card{
+ background:#FFFFFF!important;
+ border:1px solid #E7EDE9!important;
+ border-radius:24px!important;
+ box-shadow:0 4px 18px #344B4308!important;
+}
+#liflowApp.month-active #month .month-selected-day,
+#liflowApp.month-active #month .month-selected-weekday,
+#liflowApp.month-active #month .month-summary-event b{
+ color:#344B43!important;
+}
+#liflowApp.month-active #month .month-summary-divider{
+ background:#EEF2EF!important;
+}
+#liflowApp.month-active #month .month-summary-event small{
+ color:#89958F!important;
+}
+#liflowApp.month-active #month .month-settings{
+ background:#DDF2E9!important;
+ color:#4F9E80!important;
+ border:0!important;
+}
+#liflowApp.month-active #month .month-toolbar button,
+#liflowApp.month-active #month .month-toolbar strong{
+ color:#344B43!important;
+}
+#liflowApp.month-active #monthGrid .weekday{
+ color:#89958F!important;
+}
+#liflowApp.month-active #monthGrid .daycell .date{
+ color:#344B43!important;
+}
+#liflowApp.month-active #monthGrid .daycell.outside-month .date{
+ color:#B8C1BC!important;
+}
+#liflowApp.month-active #monthGrid .daycell.today .date{
+ background:#79C9AD!important;
+ color:#173F32!important;
+}
+#liflowApp.month-active #monthGrid .daycell.selected .date{
+ background:#DDF2E9!important;
+ color:#4F9E80!important;
+}
+#liflowApp.month-active #monthGrid .daycell .more-items{
+ color:#89958F!important;
+}
+#liflowApp.month-active #month .month-task-pool{
+ border-top-color:#EEF2EF!important;
+}
+#liflowApp.month-active #month .month-fab{
+ background:#79C9AD!important;
+ color:#173F32!important;
+ box-shadow:0 4px 14px #344B4314!important;
+}
+#liflowApp.month-active #month .month-fab svg{
+ stroke:#173F32!important;
+}
+#liflowApp.month-active .sidebar{
+ background:#FFFFFF!important;
+ border-color:#E7EDE9!important;
+ box-shadow:0 4px 18px #344B4308!important;
+}
+#liflowApp.month-active .nav button{
+ color:#A0AAA4!important;
+}
+#liflowApp.month-active .nav button.active{
+ background:#DDF2E9!important;
+ color:#4F9E80!important;
+}
+#liflowApp.month-active .nav button.active .nav-icon,
+#liflowApp.month-active .nav button.active i{
+ color:#4F9E80!important;
+ stroke:#4F9E80!important;
+}
+#liflowApp.month-active .nav .nav-icon{
+ stroke:currentColor!important;
+}
+</style>
 </head>
 <body>
 
