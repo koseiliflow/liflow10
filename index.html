@@ -1906,6 +1906,102 @@ body{color:#344B43}
  #month .month-fab{right:24px!important;bottom:94px!important;width:66px!important;height:66px!important}
 }
 </style>
+
+<style id="liflow-month-reference-fix">
+/* Match the supplied monthly reference at phone viewport sizes */
+@media(max-width:600px){
+ .app.month-active #month .month-reference-top.home-header-card{
+  position:relative!important;box-sizing:border-box!important;
+  height:238px!important;min-height:238px!important;
+  padding:calc(58px + env(safe-area-inset-top)) 20px 14px!important;
+  margin:0 -13px 10px!important;border-radius:0 0 22px 22px!important;
+ }
+ .app.month-active #month .month-settings{
+  position:absolute!important;top:calc(8px + env(safe-area-inset-top))!important;
+  right:18px!important;width:42px!important;height:42px!important;
+ }
+ .app.month-active #month .month-settings svg{width:24px!important;height:24px!important}
+ .app.month-active #month .month-selected-summary{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  gap:0!important;padding:0!important;align-items:start!important;
+ }
+ .app.month-active #month .month-selected-date{
+  display:flex!important;flex-direction:row!important;align-items:baseline!important;
+  gap:12px!important;white-space:nowrap!important;
+ }
+ .app.month-active #month .month-selected-day{
+  font-size:30px!important;line-height:1.15!important;letter-spacing:-.7px!important;
+ }
+ .app.month-active #month .month-selected-weekday{
+  font-size:15px!important;line-height:1.2!important;color:#89958F!important;
+ }
+ .app.month-active #month .month-summary-divider{display:none!important}
+ .app.month-active #month .month-selected-events{
+  display:grid!important;gap:12px!important;margin-top:18px!important;
+ }
+ .app.month-active #month .month-summary-event{
+  display:grid!important;grid-template-columns:12px 52px minmax(0,1fr)!important;
+  grid-template-rows:minmax(20px,auto)!important;column-gap:10px!important;
+  align-items:center!important;min-height:24px!important;
+ }
+ .app.month-active #month .month-summary-dot{
+  grid-column:1!important;grid-row:1!important;width:12px!important;height:12px!important;
+  margin:0!important;
+ }
+ .app.month-active #month .month-summary-event small{
+  grid-column:2!important;grid-row:1!important;display:block!important;
+  font-size:14px!important;line-height:1.2!important;color:#344B43!important;
+  white-space:nowrap!important;
+ }
+ .app.month-active #month .month-summary-event b{
+  grid-column:3!important;grid-row:1!important;display:block!important;
+  font-size:15px!important;line-height:1.2!important;color:#344B43!important;
+  font-weight:400!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+ }
+ .app.month-active #month .month-toolbar{
+  grid-template-columns:36px minmax(0,1fr) 36px!important;
+  margin:12px 0 14px!important;
+ }
+ .app.month-active #month .month-toolbar button{font-size:28px!important;padding:2px!important}
+ .app.month-active #month .month-toolbar strong{font-size:20px!important;line-height:1.2!important}
+ .app.month-active #monthGrid.monthgrid{
+  display:grid!important;width:100%!important;min-width:0!important;
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  grid-template-rows:26px repeat(6,66px)!important;
+  grid-auto-rows:66px!important;grid-auto-flow:row!important;
+  align-content:start!important;gap:0 3px!important;
+ }
+ .app.month-active #monthGrid .weekday{
+  height:26px!important;min-width:0!important;padding:5px 0!important;
+  font-size:12px!important;line-height:16px!important;color:#89958F!important;
+ }
+ .app.month-active #monthGrid .daycell{
+  height:66px!important;min-height:66px!important;max-height:66px!important;
+  overflow:hidden!important;padding:0 0 2px!important;
+ }
+ .app.month-active #monthGrid .daycell .date{
+  width:32px!important;height:32px!important;margin:0 auto 3px!important;
+  font-size:17px!important;line-height:1!important;
+ }
+ .app.month-active #monthGrid .month-day-dots{
+  display:flex!important;justify-content:center!important;align-items:center!important;
+  gap:3px!important;min-height:8px!important;
+ }
+ .app.month-active #monthGrid .month-day-dot{
+  display:block!important;flex:0 0 7px!important;width:7px!important;height:7px!important;
+  border-radius:50%!important;
+ }
+ .app.month-active #monthGrid .daycell .more-items{
+  margin-top:1px!important;font-size:7px!important;line-height:8px!important;
+ }
+ .app.month-active #month .month-task-pool{margin-top:20px!important}
+ .app.month-active #month .month-fab{
+  right:24px!important;bottom:94px!important;width:66px!important;height:66px!important;
+ }
+ .app.month-active #month .month-fab svg{width:30px!important;height:30px!important}
+}
+</style>
 </head>
 <body>
 
@@ -2886,11 +2982,11 @@ function renderMonth(){
  const monthNames=["January","February","March","April","May","June","July","August","September","October","November","December"];
  const weekdays=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
  $("#monthTitle").textContent=monthNames[m]+" "+y;
- $("#monthSelectedWeekday").textContent=weekdays[selectedDate.getDay()];$("#monthSelectedDay").textContent=selectedDate.getDate();
+ $("#monthSelectedWeekday").textContent=weekdays[selectedDate.getDay()];$("#monthSelectedDay").textContent=(m+1)+"."+String(selectedDate.getDate()).padStart(2,"0");
  const selectedEvents=getEventsForDate(selectedKey);
  const linkedTaskIds=new Set(selectedEvents.filter(e=>e.taskId!=null).map(e=>String(e.taskId)));
  const summary=[...selectedEvents.map(e=>({title:e.title,time:e.allDay?"終日":(e.start&&e.end?e.start+" – "+e.end:(e.start||"" )),tag:e.tag||"その他"})),...tasks.filter(t=>t.plannedDate===selectedKey&&!linkedTaskIds.has(String(t.id))).map(t=>({title:t.title,time:t.plannedTime||"",tag:t.tag||"勉強"}))].slice(0,3);
- $("#monthSelectedEvents").innerHTML=summary.length?summary.map(item=>{const st=tagStyle(item.tag);return '<div class="month-summary-event"><span class="month-summary-dot" style="background:'+st.border+'"></span><div><b>'+esc(item.title)+'</b><small>'+esc(item.time)+'</small></div></div>'}).join(""):'<div class="month-summary-empty">予定はありません</div>';
+ $("#monthSelectedEvents").innerHTML=summary.length?summary.map(item=>{const st=tagStyle(item.tag);return '<div class="month-summary-event"><span class="month-summary-dot" style="background:'+st.border+'"></span><small>'+esc(item.time||"") +'</small><b>'+esc(item.title)+'</b></div>'}).join(""):'<div class="month-summary-empty">予定はありません</div>';
  const first=new Date(y,m,1),startDate=new Date(y,m,1-first.getDay()),last=new Date(y,m+1,0),count=Math.ceil((first.getDay()+last.getDate())/7)*7;
  let html=weekdays.map(x=>'<div class="weekday">'+x+'</div>').join("");
  for(let i=0;i<count;i++){
@@ -3065,7 +3161,7 @@ const first=new Date(y,m,1),startDate=new Date(y,m,1-first.getDay()),last=new Da
    const dayEvents=getEventsForDate(k).sort((a,b)=>(a.allDay?0:1)-(b.allDay?0:1)||(a.start||"").localeCompare(b.start||""));
    const linked=new Set(dayEvents.filter(e=>e.taskId!=null).map(e=>String(e.taskId)));
    const entries=[...dayEvents.map(e=>({title:e.title,tag:e.tag||"その他",event:e})),...tasks.filter(t=>t.plannedDate===k&&!linked.has(String(t.id))).map(t=>({title:t.title,tag:t.tag||"勉強"}))];
-   html+='<div class="daycell '+(inMonth?"":"outside-month ")+(k===todayKey?"today ":"")+(k===selectedKey?"selected":"")+'" data-date="'+k+'" role="button" tabindex="0" aria-label="'+k+'"><div class="date">'+d.getDate()+'</div>'+entries.slice(0,2).map(item=>'<span class="calitem" '+(item.event?'draggable="true" data-month-event="'+item.event.sourceId+'" data-event-date="'+k+'" ':'')+'style="'+tagInline(item.tag)+'">'+esc(item.title)+'</span>').join("")+(entries.length>2?'<small class="more-items">+'+(entries.length-2)+'</small>':"")+'</div>';
+   html+='<div class="daycell '+(inMonth?"":"outside-month ")+(k===todayKey?"today ":"")+(k===selectedKey?"selected":"")+'" data-date="'+k+'" role="button" tabindex="0" aria-label="'+k+'"><div class="date">'+d.getDate()+'</div><div class="month-day-dots">'+entries.slice(0,3).map(item=>'<span class="month-day-dot" '+(item.event?'draggable="true" data-month-event="'+item.event.sourceId+'" data-event-date="'+k+'" ':'')+'style="background:'+tagStyle(item.tag).border+'"></span>').join("")+'</div>'+(entries.length>3?'<small class="more-items">+'+(entries.length-3)+'</small>':"")+'</div>';
   }
   $("#monthGrid").innerHTML=html;
   const monthPool=$("#monthTaskPool");
