@@ -2002,6 +2002,75 @@ body{color:#344B43}
  .app.month-active #month .month-fab svg{width:30px!important;height:30px!important}
 }
 </style>
+
+<style id="liflow-month-balance-fix">
+/* Monthly view: prevent summary collisions and align its colors with the app theme. */
+#month .month-reference-top .month-selected-events{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ gap:10px!important;margin-top:18px!important;width:100%!important;min-width:0!important;
+}
+#month .month-reference-top .month-summary-event{
+ display:grid!important;
+ grid-template-columns:12px minmax(86px,auto) minmax(0,1fr)!important;
+ column-gap:10px!important;row-gap:0!important;align-items:center!important;
+ width:100%!important;min-width:0!important;min-height:25px!important;
+}
+#month .month-reference-top .month-summary-dot{
+ grid-column:1!important;grid-row:1!important;
+ width:12px!important;height:12px!important;min-width:12px!important;
+}
+#month .month-reference-top .month-summary-event small{
+ grid-column:2!important;grid-row:1!important;
+ min-width:0!important;font-size:13px!important;line-height:1.25!important;
+ white-space:nowrap!important;letter-spacing:-.2px!important;
+}
+#month .month-reference-top .month-summary-event b{
+ grid-column:3!important;grid-row:1!important;
+ min-width:0!important;max-width:100%!important;
+ font-size:15px!important;line-height:1.25!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ overflow-wrap:normal!important;
+}
+#month .month-summary-empty{font-size:14px!important;color:#89958F!important}
+#monthGrid .daycell.selected .date{
+ background:#DDF2E9!important;color:#4F9E80!important;
+}
+#monthGrid .daycell.today .date{
+ background:#79C9AD!important;color:#173F32!important;
+}
+#monthGrid .month-day-dot{opacity:1!important}
+#month .month-fab{
+ background:#79C9AD!important;color:#173F32!important;border-color:#79C9AD!important;
+}
+#month .month-settings{
+ background:#DDF2E9!important;color:#4F9E80!important;
+}
+@media(max-width:600px){
+ #month .month-reference-top.home-header-card{
+  height:248px!important;min-height:248px!important;
+  padding:calc(58px + env(safe-area-inset-top)) 20px 14px!important;
+ }
+ #month .month-reference-top .month-selected-events{
+  gap:9px!important;margin-top:16px!important;
+ }
+ #month .month-reference-top .month-summary-event{
+  grid-template-columns:12px minmax(88px,auto) minmax(0,1fr)!important;
+  column-gap:9px!important;min-height:24px!important;
+ }
+ #month .month-reference-top .month-summary-event small{font-size:12px!important}
+ #month .month-reference-top .month-summary-event b{font-size:14px!important}
+ #month .month-toolbar{margin:10px 0 14px!important}
+ #monthGrid.monthgrid{
+  grid-template-rows:24px repeat(6,62px)!important;
+  grid-auto-rows:62px!important;
+ }
+ #monthGrid .weekday{height:24px!important;padding:4px 0!important}
+ #monthGrid .daycell{height:62px!important;min-height:62px!important;max-height:62px!important}
+ #monthGrid .daycell .date{width:32px!important;height:32px!important}
+ #monthGrid .month-day-dots{gap:3px!important;min-height:8px!important}
+ #monthGrid .month-day-dot{width:7px!important;height:7px!important;flex-basis:7px!important}
+}
+</style>
 </head>
 <body>
 
@@ -2488,7 +2557,7 @@ function fmtDate(d){return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate
 function mins(s){let [h,m]=s.split(":").map(Number);return h*60+m}
 function hm(n){return `${String(Math.floor(n/60)).padStart(2,"0")}:${String(n%60).padStart(2,"0")}`}
 function duration(a,b){return mins(b)-mins(a)}
-function tagStyle(tag){if(customTagStyles[tag])return customTagStyles[tag];if(TAG_STYLES[tag])return TAG_STYLES[tag];const palette=[{bg:"#edf1fa",text:"#60769a",border:"#8da0c2"},{bg:"#e8f2ec",text:"#52755e",border:"#80a18a"},{bg:"#fff0e4",text:"#a16d42",border:"#d4a16d"},{bg:"#f3edf7",text:"#80618d",border:"#a98bb4"},{bg:"#eaf3f5",text:"#527c86",border:"#8db2ba"},{bg:"#f8edf0",text:"#9a6375",border:"#c99aaa"}];let i=[...String(tag||"")].reduce((a,c)=>a+c.charCodeAt(0),0)%palette.length;return palette[i]}
+function tagStyle(tag){if(TAG_STYLES[tag])return TAG_STYLES[tag];if(customTagStyles[tag])return customTagStyles[tag];const palette=[{bg:"#edf1fa",text:"#60769a",border:"#8da0c2"},{bg:"#e8f2ec",text:"#52755e",border:"#80a18a"},{bg:"#fff0e4",text:"#a16d42",border:"#d4a16d"},{bg:"#f3edf7",text:"#80618d",border:"#a98bb4"},{bg:"#eaf3f5",text:"#527c86",border:"#8db2ba"},{bg:"#f8edf0",text:"#9a6375",border:"#c99aaa"}];let i=[...String(tag||"")].reduce((a,c)=>a+c.charCodeAt(0),0)%palette.length;return palette[i]}
 function tagInline(tag){let c=tagStyle(tag);return `background:${c.bg};border-color:${c.border};color:${c.text}`}
 function shortDate(dateString){if(!dateString)return "";let [y,m,d]=dateString.split("-").map(Number);return `${m}/${d}`}
 function renderAll(){saveData();renderHome();renderTasks();renderDay();renderMonth();renderTimerOptions();renderSessions();if($("#day")?.classList.contains("week-mode"))renderWeek()}
