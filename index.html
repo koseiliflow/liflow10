@@ -8,7 +8,7 @@
 <link rel="shortcut icon" href="/liflow10/favicon.svg?v=3" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="/liflow10/apple-touch-icon.png?v=3">
 <style>
-:root{--bg:#f7f8f5;--panel:#fff;--ink:#202a2a;--muted:#7c8985;--line:#e8ece7;--green:#648b78;--green2:#e8f0eb;--blue:#e9eff8;--orange:#f7eee2;--shadow:0 8px 28px #26372b0b}
+:root{--bg:#F6F9F7;--panel:#FFFFFF;--ink:#344B43;--muted:#89958F;--line:#E7EDE9;--green:#79C9AD;--green2:#DDF2E9;--blue:#E3EDF9;--orange:#FBEBD9;--shadow:0 4px 18px #344B4308;--accent-ink:#4F9E80;--accent-border:#B9E3D2;--accent-line:#EEF2EF;--accent-tint:#DDF2E9;--accent-hover:#CDEBDD;--text:#344B43}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 button,input,select{font:inherit}button{cursor:pointer;border:0} .app{display:flex;min-height:100vh}
 .sidebar{width:230px;background:#fff;border-right:1px solid var(--line);padding:28px 16px;display:flex;flex-direction:column;gap:28px}
@@ -1653,6 +1653,116 @@ body:has(.app.month-active){background:#f7f8ff}
  #liflowApp.month-active #month .month-fab svg{width:26px;height:26px}
 }
 </style>
+
+<style id="liflow-mint-theme">
+/* Liflow Mint × Light × Soft Pastel palette — color-only overrides */
+:root{
+ color-scheme:light;
+ --bg:#F6F9F7;--panel:#FFFFFF;--ink:#344B43;--muted:#89958F;
+ --line:#E7EDE9;--green:#79C9AD;--green2:#DDF2E9;
+ --blue:#E3EDF9;--orange:#FBEBD9;--accent-ink:#4F9E80;
+ --accent-border:#B9E3D2;--accent-line:#EEF2EF;
+ --accent-tint:#DDF2E9;--accent-hover:#CDEBDD;
+ --text:#344B43;--shadow:0 4px 18px #344B4308;
+}
+html,body,#liflowApp,.app,main,.view{background-color:#F6F9F7;color:#344B43}
+body{color:#344B43}
+.sidebar,.card,.stat,.timeline,.timeline-head,.daycell,.draggable,
+.bottom-sheet,.auth-card,.settings-item,.tag-color-dialog,.mobile-task-drawer,
+.sheet-actions,.datepill{background-color:#FFFFFF}
+.sidebar{border-color:#E7EDE9}
+.card,.stat,.timeline,.daycell,.draggable,.bottom-sheet,.auth-card,
+.settings-item,.tag-color-dialog,.toolbar select,.toolbar input,.field,
+.schedule-form input,.schedule-form select,.task-field input,.task-field select,
+.sheet-fields input,.sheet-fields select,.sheet-fields textarea,.auth-form input{
+ border-color:#E7EDE9;
+}
+.top h1,.card h2,.brand,.liflow-top-logo,.taskname,.eventbody b,
+.month-selected-date,.month-summary-event b{color:#344B43}
+.eyebrow,.sub,.muted,.eventtime,.weekday,.schedule-help,
+.task-meta,.empty,.settings-label,.auth-subtitle{color:#89958F}
+.btn,.auth-submit,.month-fab,#timerStop:not(:disabled){
+ background:#79C9AD;color:#173F32;border-color:#79C9AD;
+}
+.btn:hover,.auth-submit:hover,.month-fab:hover{background:#6DBD9F;color:#173F32}
+.btn.light,.tag,.all-day-label{background:#DDF2E9;color:#4F9E80}
+.btn.ghost,.sheet-close,.home-task-day-close{background:#F6F9F7;color:#4F9E80}
+.nav button{color:#A0AAA4}
+.nav button.active,.nav button:hover{background:#DDF2E9;color:#4F9E80}
+.nav button.active .nav-icon,.nav button.active i{color:#4F9E80}
+.nav .nav-icon{stroke:currentColor}
+.settings-trigger{background:#DDF2E9;color:#4F9E80;border-color:#B9E3D2}
+.progress{background:#EEF2EF}
+.progress span{background:#79C9AD}
+.taskrow,.slot,.hour-line,.month-task-pool{border-color:#EEF2EF}
+.taskrow input,.task-field input[type="checkbox"],.all-day-toggle input,
+.task-sheet-fields .task-sheet-check input{accent-color:#79C9AD}
+.tag-filter-chip,.tag-select-row select,.task-tag-option{background:#FFFFFF;color:#89958F;border-color:#E7EDE9}
+.tag-filter-chip.active,.task-tag-option.active{background:#79C9AD;color:#173F32;border-color:#79C9AD}
+.task-tag-icon{background:#DDF2E9;color:#4F9E80;border-color:#B9E3D2}
+.task-tag-icon svg{stroke:#4F9E80}
+.timeline,.timeline-body{background:#FFFFFF}
+.slot{border-bottom-color:#EEF2EF}
+.slot time,.hour-line time{color:#89958F}
+.slot:hover .dropzone{background:#F6F9F7}
+.slot.dragover .dropzone,.event-layer.dragover,.daycell.dragover{background:#DDF2E9}
+.daycell.today{border-color:#79C9AD;background:#F6F9F7}
+.daycell.selected{background:#DDF2E9}
+#month,.app.month-active,#month .month-card{color:#344B43}
+#month .month-selected-date,#month .month-summary-event{color:#344B43}
+#month .month-summary-divider{background:#EEF2EF}
+#month .month-toolbar button,#month .month-toolbar strong{color:#344B43}
+#monthGrid .weekday{color:#89958F}
+#monthGrid .daycell .date{color:#344B43}
+#monthGrid .daycell.outside-month .date{color:#B8C1BC}
+#monthGrid .daycell.today .date{background:#79C9AD;color:#173F32}
+#monthGrid .daycell.selected .date{background:#DDF2E9;color:#4F9E80}
+#monthGrid .daycell .more-items{color:#89958F}
+#month .month-reference-top.home-header-card{background:#FFFFFF;border-color:#E7EDE9;box-shadow:0 4px 18px #344B4308}
+#month .month-settings{background:#DDF2E9;color:#4F9E80}
+#month .month-fab{background:#79C9AD;color:#173F32;box-shadow:0 4px 14px #344B4314}
+#month .month-task-pool{border-top-color:#EEF2EF}
+.toolbar select,.toolbar input,.field,.schedule-form input,.schedule-form select,
+.task-field input,.task-field select,.sheet-fields input,.sheet-fields select,
+.sheet-fields textarea,.auth-form input{background:#FFFFFF;color:#344B43;border-color:#E7EDE9}
+.sheet-fields input:focus,.sheet-fields select:focus,.sheet-fields textarea:focus,
+.toolbar select:focus,.toolbar input:focus,.field:focus,
+.schedule-form input:focus,.schedule-form select:focus,.task-field input:focus,
+.task-field select:focus,.auth-form input:focus{
+ border-color:#79C9AD;box-shadow:0 0 0 3px #79C9AD24;outline:none;
+}
+.sheet-fields input:disabled,.sheet-fields select:disabled,
+#sheetEventStart:disabled,#sheetEventEnd:disabled,#eventStart:disabled,#eventEnd:disabled{
+ background:#F6F9F7;color:#B8C1BC;
+}
+.auth-screen{background:linear-gradient(135deg,#F6F9F7,#DDF2E9)}
+.auth-tabs{background:#F6F9F7}
+.auth-tabs button.active{background:#FFFFFF;color:#4F9E80}
+.auth-form label,.auth-link{color:#4F9E80}
+.auth-message.success{background:#DDF2E9;color:#4F8871}
+.auth-message.error{background:#F8E1E5;color:#A45F6C}
+.settings-item{background:#FFFFFF;border-color:#E7EDE9}
+.bottom-sheet{border-color:#E7EDE9;box-shadow:0 -12px 36px #344B4314}
+.sheet-grip{background:#E7EDE9}
+.detail-note{background:#F6F9F7;color:#344B43}
+.mobile-task-drawer{background:#FFFFFF}
+.mobile-task-ghost{background:#FFFFFF;color:#344B43;border-color:#B9E3D2}
+.week-axis-head,.week-timeline-head{background:#F6F9F7;color:#344B43}
+.week-timeline-head span,.week-axis-hours span{color:#89958F}
+.week-timeline-lane,.week-axis-hours{border-color:#EEF2EF}
+.week-task-entry .week-task-check,.week-timed-task-check{accent-color:#79C9AD}
+#day.week-mode .week-day-name{color:#4F9E80}
+#day.week-mode .week-timeline-day.is-today .week-timeline-head b{color:#4F9E80;background:#DDF2E9}
+.home-task-day-inline{border-top-color:#EEF2EF}
+.home-task-day-inline-head h2{color:#344B43}
+.home-task-day-close{background:#F6F9F7;color:#4F9E80}
+.sidebar-note{background:#F6F9F7;color:#89958F;border-color:#EEF2EF}
+.repeat-chip{background:#DDF2E9;color:#4F8871}
+.compare-progress span{background:#79C9AD}
+@media(hover:hover){
+ .btn.light:hover,.tag-filter-chip:not(.active):hover{background:#DDF2E9}
+}
+</style>
 </head>
 <body>
 
@@ -2048,11 +2158,19 @@ updatePushButton();
 
 const today=new Date(); let selectedDate=new Date(today); let monthDate=new Date(today.getFullYear(),today.getMonth(),1);
 const TAG_STYLES={
-  "学校":{bg:"#edf1fa",text:"#60769a",border:"#8da0c2"},
-  "勉強":{bg:"#e8f2ec",text:"#52755e",border:"#80a18a"},
-  "部活":{bg:"#fff0e4",text:"#a16d42",border:"#d4a16d"},
-  "プライベート":{bg:"#f3edf7",text:"#80618d",border:"#a98bb4"},
-  "その他":{bg:"#eff1ef",text:"#68756d",border:"#9aa59e"}
+  "学校":{bg:"#E3EDF9",text:"#52749A",border:"#52749A"},
+  "授業・学校":{bg:"#E3EDF9",text:"#52749A",border:"#52749A"},
+  "勉強":{bg:"#FBEBD9",text:"#987044",border:"#987044"},
+  "課題・提出物":{bg:"#FBEBD9",text:"#987044",border:"#987044"},
+  "提出物":{bg:"#FBEBD9",text:"#987044",border:"#987044"},
+  "テスト":{bg:"#F8E1E5",text:"#A45F6C",border:"#A45F6C"},
+  "試験":{bg:"#F8E1E5",text:"#A45F6C",border:"#A45F6C"},
+  "テスト・試験":{bg:"#F8E1E5",text:"#A45F6C",border:"#A45F6C"},
+  "プライベート":{bg:"#EEE5F8",text:"#80699E",border:"#80699E"},
+  "部活":{bg:"#DDF2E9",text:"#4F8871",border:"#4F8871"},
+  "部活・イベント":{bg:"#DDF2E9",text:"#4F8871",border:"#4F8871"},
+  "イベント":{bg:"#DDF2E9",text:"#4F8871",border:"#4F8871"},
+  "その他":{bg:"#ECEFF0",text:"#68777B",border:"#68777B"}
 };
 let selectedTaskTag = "すべて";let taskSearchTerm="";
 let taskTags=["勉強","学校","部活","プライベート","その他"];
