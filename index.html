@@ -2343,6 +2343,7 @@ body:has(#liflowApp.month-active){
 #eventSheet .event-time-row{display:grid;grid-template-columns:1fr 18px 1fr;align-items:end;gap:8px}
 #eventSheet .event-time-row label{display:grid;gap:5px;color:#89978E;font-size:11px}
 #eventSheet .event-time-row input{height:48px;border:1px solid #DCE6DE;border-radius:12px;background:#F8FAF8;color:#304238;text-align:center;font-size:20px;font-weight:650;padding:0 6px;min-width:0}
+#eventSheet .event-time-row label{position:relative}#eventSheet .event-end-adjust{display:flex;justify-content:center;gap:8px;margin-top:5px}#eventSheet .event-end-adjust button{width:30px;height:25px;border:1px solid #DCE6DE;border-radius:7px;background:#F4F7F4;color:#4D9872;font-size:16px;line-height:1}
 #eventSheet .event-time-separator{align-self:center;text-align:center;color:#89978E;padding-top:18px}
 #eventSheet .event-duration-row{display:flex;justify-content:space-between;align-items:center;color:#607268;font-size:12px}
 #eventSheet .event-time-adjust{display:flex;gap:8px}#eventSheet .event-time-adjust button{width:34px;height:30px;border:1px solid #DCE6DE;border-radius:9px;background:#F4F7F4;color:#4D9872;font-size:18px}
@@ -2481,7 +2482,7 @@ body:has(#liflowApp.month-active){
     <div class="event-time-row" id="eventTimeFields">
      <label><span>開始</span><input id="sheetEventStart" type="time" step="300" required></label>
      <span class="event-time-separator">–</span>
-     <label><span>終了</span><input id="sheetEventEnd" type="time" step="300" required></label>
+     <label><span>終了</span><input id="sheetEventEnd" type="time" step="300" required><span class="event-end-adjust"><button type="button" id="eventEndMinus" aria-label="終了時刻を5分戻す">−</button><button type="button" id="eventEndPlus" aria-label="終了時刻を5分進める">＋</button></span></label>
     </div>
     <div class="event-duration-row"><span id="eventDurationLabel">所要時間 1時間</span><div class="event-time-adjust"><button type="button" id="eventStartMinus" aria-label="開始時刻を5分戻す">−</button><button type="button" id="eventStartPlus" aria-label="開始時刻を5分進める">＋</button></div></div>
     <div class="event-duration-presets" id="eventDurationPresets">
@@ -3467,15 +3468,52 @@ $('#homeTaskDayClose').onclick=()=>{
 };
 function openSheet(date,start='09:00',end='10:00',ev=null,occurrence=null){
  closeSheets();sheetEditingId=ev?ev.id:null;sheetEditingOccurrence=occurrence;
- $('#sheetTitle').textContent=ev?'予定を編集':'新しい予定';$('#sheetSave').textContent=ev?'変更を保存':'予定を作成';$('#sheetDelete').style.display=ev?'':'none';
- $('#sheetEventTitle').value=ev?.title||'';$('#sheetEventDate').value=occurrence||ev?.date||date;$('#sheetEventReminder').value=String(ev?.reminderMinutes??0);$('#sheetEventTag').value=ev?.tag||'その他';$('#sheetEventAllDay').checked=!!ev?.allDay;$('#sheetEventStart').value=ev?.start||start;$('#sheetEventEnd').value=ev?.end||end;$('#sheetEventStart').disabled=$('#sheetEventAllDay').checked;$('#sheetEventEnd').disabled=$('#sheetEventAllDay').checked;$('#sheetEventStart').required=!$('#sheetEventAllDay').checked;$('#sheetEventEnd').required=!$('#sheetEventAllDay').checked;$('#sheetEventRepeat').value=ev?.repeat||'none';$('#sheetEventRepeatUntil').value=ev?.repeatUntil||'';$('#sheetEventNote').value=ev?.note||'';
+ $('#sheetTitle').textContent=ev?'予定を編集':'予定を追加';$('#sheetSave').textContent=ev?'変更を保存':'追加する';$('#sheetDelete').style.display=ev?'':'none';
+ $('#sheetEventTitle').value=ev?.title||'';$('#sheetEventDate').value=occurrence||ev?.date||date;$('#sheetEventReminder').value=String(ev?.reminderMinutes??0);$('#sheetEventTag').value=ev?.tag||'その他';$('#sheetEventAllDay').checked=!!ev?.allDay;$('#sheetEventStart').value=ev?.start||start;$('#sheetEventEnd').value=ev?.end||end;
+ $('#sheetEventStart').dataset.duration=String(ev?(mins(ev.end)-mins(ev.start)+(ev.endDayOffset?1440:0)):60);
+ $('#sheetEventStart').disabled=$('#sheetEventAllDay').checked;$('#sheetEventEnd').disabled=$('#sheetEventAllDay').checked;$('#sheetEventStart').required=!$('#sheetEventAllDay').checked;$('#sheetEventEnd').required=!$('#sheetEventAllDay').checked;
+ $('#sheetEventRepeat').value=ev?.repeat||'none';$('#sheetEventRepeatUntil').value=ev?.repeatUntil||'';$('#sheetEventNote').value=ev?.note||'';$('#eventExtraSettings').open=false;
+ updateEventDurationUI();
  backdrop.classList.add('open');eventSheet.classList.add('open');setTimeout(()=>$('#sheetEventTitle').focus(),180);
 }
+function eventEndOffset(){return $('#sheetEventEnd').value&&$('#sheetEventStart').value&&mins($('#sheetEventEnd').value)<=mins($('#sheetEventStart').value)?1:0}
+function updateEventDurationUI(){
+ const start=$('#sheetEventStart').value,end=$('#sheetEventEnd').value;if(!start||!end)return;
+ let total=mins(end)-mins(start)+(eventEndOffset()*1440);$('#sheetEventStart').dataset.duration=String(total);
+ const h=Math.floor(total/60),m=total%60,label=h?(m?h+'時間'+m+'分':h+'時間'):(m+'分');
+ $('#eventDurationLabel').textContent='所要時間 '+label;
+ $$('#eventDurationPresets button').forEach(b=>b.classList.toggle('active',Number(b.dataset.duration)===total));
+ $('#sheetEventEnd').dataset.endDayOffset=String(eventEndOffset());
+}
+function setEventStart(value,preserve=true){
+ let start=((value%1440)+1440)%1440,duration=Number($('#sheetEventStart').dataset.duration)||60;
+ $('#sheetEventStart').value=hm(start);
+ if(preserve){let end=start+duration;$('#sheetEventEnd').value=hm(end%1440);$('#sheetEventEnd').dataset.endDayOffset=end>=1440?'1':'0'}
+ updateEventDurationUI();
+}
+function setEventEnd(value){
+ let end=((value%1440)+1440)%1440;$('#sheetEventEnd').value=hm(end);
+ $('#sheetEventEnd').dataset.endDayOffset=String(end<=mins($('#sheetEventStart').value)?1:0);
+ updateEventDurationUI();
+}
+function adjustEventTime(which,delta){
+ const el=which==='start'?$('#sheetEventStart'):$('#sheetEventEnd');if(!el.value)return;
+ const offset=which==='end'&&el.dataset.endDayOffset==='1'?1440:0;
+ const next=mins(el.value)+offset+delta;
+ if(which==='start')setEventStart(next,true);else setEventEnd(next);
+}
+$('#sheetEventStart').onchange=()=>{setEventStart(mins($('#sheetEventStart').value),true)};
+$('#sheetEventEnd').onchange=()=>{setEventEnd(mins($('#sheetEventEnd').value))};
+$('#eventStartMinus').onclick=()=>adjustEventTime('start',-5);$('#eventStartPlus').onclick=()=>adjustEventTime('start',5);
+$('#eventEndMinus').onclick=()=>adjustEventTime('end',-5);$('#eventEndPlus').onclick=()=>adjustEventTime('end',5);
+$$('#eventDurationPresets [data-duration]').forEach(b=>b.onclick=()=>{let d=Number(b.dataset.duration);$('#sheetEventStart').dataset.duration=String(d);let end=mins($('#sheetEventStart').value)+d;$('#sheetEventEnd').value=hm(end%1440);$('#sheetEventEnd').dataset.endDayOffset=end>=1440?'1':'0';updateEventDurationUI()});
+
 function eventById(id){return events.find(x=>String(x.id)===String(id))}
 function showEventDetail(id,occurrence){let ev=eventById(id);if(!ev)return;detailEventId=id;detailOccurrence=occurrence||ev.date;$('#detailTitle').textContent=ev.title;$('#detailMeta').innerHTML=`<span>${detailOccurrence}</span><span>${ev.allDay?'終日':`${ev.start} – ${ev.end}`}</span><span class="tag-dot" style="${tagInline(ev.tag||'その他')}">${esc(ev.tag||'その他')}</span>${ev.repeat&&ev.repeat!=='none'?'<span>繰り返し</span>':''}`;$('#detailNote').textContent=ev.note||'';$('#detailNote').style.display=ev.note?'':'none';backdrop.classList.add('open');detailSheet.classList.add('open')}
 function removeEventOccurrence(id,date){let ev=eventById(id);if(!ev)return;if(ev.repeat&&ev.repeat!=='none'){ev.skipDates=ev.skipDates||[];if(!ev.skipDates.includes(date))ev.skipDates.push(date)}else{events=events.filter(x=>x.id!==ev.id)}closeSheets();renderAll()}
-$('#sheetClose').onclick=$('#sheetCancel').onclick=()=>closeSheets();$('#detailClose').onclick=closeSheets;backdrop.onclick=closeSheets;$('#sheetEventAllDay').onchange=()=>{let disabled=$('#sheetEventAllDay').checked;$('#sheetEventStart').disabled=disabled;$('#sheetEventEnd').disabled=disabled;$('#sheetEventStart').required=!disabled;$('#sheetEventEnd').required=!disabled};
-$('#sheetForm').onsubmit=e=>{e.preventDefault();let title=$('#sheetEventTitle').value.trim(),date=$('#sheetEventDate').value,allDay=$('#sheetEventAllDay').checked,start=allDay?'':$('#sheetEventStart').value,end=allDay?'':$('#sheetEventEnd').value;if(!title||!date||(!allDay&&(!start||!end)))return;if(!allDay&&mins(end)<=mins(start)){alert('終了時刻は開始時刻より後に設定してください。');return}let repeat=$('#sheetEventRepeat').value,repeatUntil=$('#sheetEventRepeatUntil').value;if(repeatUntil&&repeatUntil<date){alert('繰り返し終了日は予定日以降にしてください。');return}let data={title,date,start,end,allDay,tag:$('#sheetEventTag').value,repeat,repeatUntil:repeat==='none'?'':repeatUntil,note:$('#sheetEventNote').value,reminderMinutes:Number($('#sheetEventReminder').value)||0,skipDates:[]};if(sheetEditingId!==null){let old=eventById(sheetEditingId);if(old){if(sheetEditingOccurrence&&old.repeat&&old.repeat!=='none'&&sheetEditingOccurrence!==old.date){old.skipDates=old.skipDates||[];if(!old.skipDates.includes(sheetEditingOccurrence))old.skipDates.push(sheetEditingOccurrence);events.push({...data,id:eventSeq++,repeat:'none',repeatUntil:'',skipDates:[]})}else Object.assign(old,data)}}else events.push({...data,id:eventSeq++,type:'custom'});selectedDate=new Date(date+'T12:00:00');monthDate=new Date(selectedDate.getFullYear(),selectedDate.getMonth(),1);closeSheets();renderAll()};
+$('#sheetClose').onclick=$('#sheetCancel').onclick=()=>closeSheets();$('#detailClose').onclick=closeSheets;backdrop.onclick=closeSheets;$('#sheetEventAllDay').onchange=()=>{let disabled=$('#sheetEventAllDay').checked;$('#sheetEventStart').disabled=disabled;$('#sheetEventEnd').disabled=disabled;$('#sheetEventStart').required=!disabled;$('#sheetEventEnd').required=!disabled};$('#sheetEventAllDay').onchange=()=>{let disabled=$('#sheetEventAllDay').checked;$('#sheetEventStart').disabled=disabled;$('#sheetEventEnd').disabled=disabled;$('#sheetEventStart').required=!disabled;$('#sheetEventEnd').required=!disabled;$('#eventTimeFields').style.display=disabled?'none':'';$('#eventDurationPresets').style.display=disabled?'none':'';$('#eventDurationLabel').style.display=disabled?'none':'';$('#eventStartMinus').style.display=disabled?'none':'';$('#eventStartPlus').style.display=disabled?'none':'';$('#eventEndMinus').style.display=disabled?'none':'';$('#eventEndPlus').style.display=disabled?'none':''};
+let eventSaveInProgress=false;
+$('#sheetForm').onsubmit=e=>{e.preventDefault();if(eventSaveInProgress)return;let title=$('#sheetEventTitle').value.trim(),date=$('#sheetEventDate').value,allDay=$('#sheetEventAllDay').checked,start=allDay?'':$('#sheetEventStart').value,end=allDay?'':$('#sheetEventEnd').value;if(!title||!date||(!allDay&&(!start||!end)))return;let endDayOffset=allDay?0:eventEndOffset();let repeat=$('#sheetEventRepeat').value,repeatUntil=$('#sheetEventRepeatUntil').value;if(repeatUntil&&repeatUntil<date){alert('繰り返し終了日は予定日以降にしてください。');return}eventSaveInProgress=true;$('#sheetSave').disabled=true;try{let data={title,date,start,end,endDayOffset,allDay,tag:$('#sheetEventTag').value,repeat,repeatUntil:repeat==='none'?'':repeatUntil,note:$('#sheetEventNote').value,reminderMinutes:Number($('#sheetEventReminder').value)||0,skipDates:[]};if(sheetEditingId!==null){let old=eventById(sheetEditingId);if(old){if(sheetEditingOccurrence&&old.repeat&&old.repeat!=='none'&&sheetEditingOccurrence!==old.date){old.skipDates=old.skipDates||[];if(!old.skipDates.includes(sheetEditingOccurrence))old.skipDates.push(sheetEditingOccurrence);events.push({...data,id:eventSeq++,repeat:'none',repeatUntil:'',skipDates:[]})}else Object.assign(old,data)}}else events.push({...data,id:eventSeq++,type:'custom'});selectedDate=new Date(date+'T12:00:00');monthDate=new Date(selectedDate.getFullYear(),selectedDate.getMonth(),1);closeSheets();renderAll()}finally{eventSaveInProgress=false;$('#sheetSave').disabled=false}};
 $('#sheetDelete').onclick=()=>{if(sheetEditingId!==null&&confirm('この予定を削除しますか？'))removeEventOccurrence(sheetEditingId,sheetEditingOccurrence||$('#sheetEventDate').value)};
 $('#detailEdit').onclick=()=>{let ev=eventById(detailEventId);if(ev){let id=detailEventId,occ=detailOccurrence;closeSheets();openSheet(occ,ev.start,ev.end,ev,occ)}};
 $('#detailDelete').onclick=()=>{if(confirm('この予定を削除しますか？'))removeEventOccurrence(detailEventId,detailOccurrence)};
