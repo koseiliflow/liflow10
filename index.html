@@ -2264,6 +2264,28 @@ body:has(#liflowApp.month-active){
  }
 }
 </style>
+
+<style id="liflow-month-header-top-edge">
+/* Pin the monthly header card flush to the viewport's top edge. */
+#liflowApp.month-active,
+#liflowApp.month-active main,
+#liflowApp.month-active #month{
+ margin-top:0!important;
+ padding-top:0!important;
+}
+#liflowApp.month-active #month .month-reference-top.home-header-card{
+ margin-top:0!important;
+ height:100px!important;
+ min-height:100px!important;
+}
+@media(max-width:600px){
+ #liflowApp.month-active #month .month-reference-top.home-header-card{
+  height:100px!important;
+  min-height:100px!important;
+  padding-top:0!important;
+ }
+}
+</style>
 </head>
 <body>
 
