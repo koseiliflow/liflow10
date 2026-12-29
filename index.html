@@ -3309,7 +3309,12 @@ $("#eventForm").onsubmit=e=>{
 };
 function dateOrdinal(dateString){let [y,m,d]=dateString.split("-").map(Number);return Math.floor(Date.UTC(y,m-1,d)/86400000)}
 function eventOccursOn(event,dateString){if((event.skipDates||[]).includes(dateString))return false;if(!event.repeat||event.repeat==="none")return event.date===dateString;if(dateString<event.date||(event.repeatUntil&&dateString>event.repeatUntil))return false;let diff=dateOrdinal(dateString)-dateOrdinal(event.date);if(event.repeat==="daily")return diff>=0;if(event.repeat==="weekly")return diff>=0&&diff%7===0;if(event.repeat==="weekdays"){let day=new Date(dateString+"T12:00:00").getDay();return diff>=0&&day>=1&&day<=5}return false}
-function getEventsForDate(dateString){return events.filter(e=>eventOccursOn(e,dateString)).map(e=>({...e,sourceId:e.id,isRecurring:!!(e.repeat&&e.repeat!=="none")}))}
+function getEventsForDate(dateString){
+ const current=events.filter(e=>eventOccursOn(e,dateString)).map(e=>({...e,sourceId:e.id,isRecurring:!!(e.repeat&&e.repeat!=="none")}));
+ const previousDate=new Date(dateString+"T12:00:00");previousDate.setDate(previousDate.getDate()-1);const previousKey=key(previousDate);
+ const continuing=events.filter(e=>e.endDayOffset&&eventOccursOn(e,previousKey)).map(e=>({...e,start:"00:00",sourceId:e.id,isRecurring:!!(e.repeat&&e.repeat!=="none"),isOvernightContinuation:true}));
+ return [...current,...continuing];
+}
 function renderDay(){
   const d=key(selectedDate),dayStart=5*60,dayEnd=24*60;
   $("#dayTitle").textContent=fmtDate(selectedDate);$("#eventDate").value=d;
