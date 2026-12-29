@@ -2329,6 +2329,39 @@ body:has(#liflowApp.month-active){
  margin:0!important;font-size:7px!important;line-height:7px!important;
 }
 </style>
+<style id="liflow-event-create-ui">
+#eventSheet.liflow-event-sheet{background:#F4F7F4;color:#304238;padding:16px 18px calc(12px + env(safe-area-inset-bottom));max-height:94dvh;display:flex;flex-direction:column;overflow:hidden;border-radius:20px 20px 0 0}
+#eventSheet .sheet-head{flex:0 0 auto;margin:0 0 14px}#eventSheet .sheet-head h2{font-size:18px;font-weight:700;color:#304238}
+#eventSheet #sheetForm{display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden}
+#eventSheet .event-create-body{overflow-y:auto;overscroll-behavior:contain;padding:0 1px 12px;display:flex;flex-direction:column;gap:14px}
+#eventSheet .event-title-field,#eventSheet .event-date-field{display:grid;gap:6px;color:#89978E;font-size:12px;font-weight:600}
+#eventSheet .event-title-field input{height:54px;font-size:19px;font-weight:600;background:#fff;border:1px solid #DCE6DE;border-radius:14px;padding:0 14px;color:#304238}
+#eventSheet .event-date-field input{height:46px;background:#fff;border:1px solid #DCE6DE;border-radius:12px;padding:0 12px;color:#304238;font-size:16px}
+#eventSheet .event-time-card{background:#fff;border:1px solid #E1E9E2;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
+#eventSheet .event-time-heading{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:#304238}
+#eventSheet .event-all-day{display:flex;align-items:center;gap:7px;color:#607268;font-size:12px;font-weight:500}#eventSheet .event-all-day input{accent-color:#4D9872;width:17px;height:17px}
+#eventSheet .event-time-row{display:grid;grid-template-columns:1fr 18px 1fr;align-items:end;gap:8px}
+#eventSheet .event-time-row label{display:grid;gap:5px;color:#89978E;font-size:11px}
+#eventSheet .event-time-row input{height:48px;border:1px solid #DCE6DE;border-radius:12px;background:#F8FAF8;color:#304238;text-align:center;font-size:20px;font-weight:650;padding:0 6px;min-width:0}
+#eventSheet .event-time-separator{align-self:center;text-align:center;color:#89978E;padding-top:18px}
+#eventSheet .event-duration-row{display:flex;justify-content:space-between;align-items:center;color:#607268;font-size:12px}
+#eventSheet .event-time-adjust{display:flex;gap:8px}#eventSheet .event-time-adjust button{width:34px;height:30px;border:1px solid #DCE6DE;border-radius:9px;background:#F4F7F4;color:#4D9872;font-size:18px}
+#eventSheet .event-duration-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#eventSheet .event-duration-presets button{height:34px;border:1px solid #E1E9E2;border-radius:9px;background:#F8FAF8;color:#607268;font-size:12px}
+#eventSheet .event-duration-presets button.active{background:#DDEFE3;border-color:#4D9872;color:#356B50;font-weight:700}
+#eventSheet .event-extra-settings{background:#fff;border:1px solid #E1E9E2;border-radius:14px;padding:0 13px}
+#eventSheet .event-extra-settings summary{list-style:none;cursor:pointer;padding:14px 0;color:#4D9872;font-size:13px;font-weight:650}
+#eventSheet .event-extra-settings summary::-webkit-details-marker{display:none}#eventSheet .event-extra-settings summary:after{content:'＋';float:right;color:#89978E}#eventSheet .event-extra-settings[open] summary:after{content:'−'}
+#eventSheet .event-extra-settings .sheet-fields{padding:0 0 14px;gap:12px}
+#eventSheet .event-extra-settings .sheet-fields label{font-size:11px;color:#89978E}
+#eventSheet .event-extra-settings input,#eventSheet .event-extra-settings select,#eventSheet .event-extra-settings textarea{background:#F8FAF8;border-color:#E1E9E2;border-radius:10px;color:#304238}
+#eventSheet .event-create-actions{flex:0 0 auto;position:relative;bottom:auto;background:#F4F7F4;border-top:1px solid #E5ECE6;padding:12px 0 2px;margin:0;gap:9px}
+#eventSheet .event-create-actions .btn{height:50px;min-height:50px;border-radius:12px}#eventSheet .event-create-actions #sheetSave{flex:1;background:#4D9872;color:#fff}
+#eventSheet .event-create-actions #sheetCancel{min-width:94px;background:#fff;color:#607268;border:1px solid #DCE6DE}
+#eventSheet .event-create-actions #sheetDelete{min-width:70px}
+@media(max-width:600px){#eventSheet.liflow-event-sheet{width:100%;max-height:96dvh;padding:12px 16px calc(8px + env(safe-area-inset-bottom))}#eventSheet .event-create-body{gap:12px}#eventSheet .event-title-field input{font-size:18px}#eventSheet .event-extra-settings .sheet-fields{grid-template-columns:1fr}#eventSheet .event-extra-settings .sheet-fields label.full{grid-column:auto}}
+</style>
+
 
 </head>
 <body>
@@ -2436,20 +2469,38 @@ body:has(#liflowApp.month-active){
 </aside>
 
 <div class="sheet-backdrop" id="sheetBackdrop"></div>
-<section class="bottom-sheet" id="eventSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
- <div class="sheet-grip"></div><div class="sheet-head"><h2 id="sheetTitle">新しい予定</h2><button class="sheet-close" id="sheetClose" aria-label="閉じる">×</button></div>
- <form id="sheetForm"><div class="sheet-fields">
-  <label class="full">予定のタイトル<input id="sheetEventTitle" required maxlength="80" placeholder="例：数学の課題"></label>
-  <label>日付<input id="sheetEventDate" type="date" required></label>
-  <label class="all-day-toggle"><input id="sheetEventAllDay" type="checkbox"> 終日の予定</label>
-  <label>カテゴリー<div class="tag-select-row"><select id="sheetEventTag"><option>学校</option><option>勉強</option><option>部活</option><option>プライベート</option><option>その他</option></select><button type="button" class="btn light small add-tag-btn" id="addSheetEventTag" title="タグを追加">＋</button><button type="button" class="btn light small add-tag-btn" id="deleteSheetEventTag" title="選択中のタグを削除">−</button></div></label>
-  <label>開始時刻<input id="sheetEventStart" type="time" step="300" required></label>
-  <label>終了時刻<input id="sheetEventEnd" type="time" step="300" required></label>
-  <label>通知<select id="sheetEventReminder"><option value="0">通知しない</option><option value="-1">予定の時刻</option><option value="5">5分前</option><option value="10">10分前</option><option value="15">15分前</option><option value="30">30分前</option><option value="60">1時間前</option><option value="-2">当日の朝（7:00）</option><option value="1440">前日</option><option value="10080">一週間前</option></select></label>
-  <label>繰り返し<select id="sheetEventRepeat"><option value="none">繰り返さない</option><option value="daily">毎日</option><option value="weekly">毎週</option><option value="weekdays">平日</option></select></label>
-  <label>繰り返し終了日<input id="sheetEventRepeatUntil" type="date"></label>
-  <label class="full">メモ<textarea id="sheetEventNote" placeholder="予定の詳細（任意）"></textarea></label>
- </div><div class="sheet-actions"><button type="button" class="btn ghost" id="sheetDelete" style="display:none;margin-right:auto">削除</button><button type="button" class="btn light" id="sheetCancel">キャンセル</button><button type="submit" class="btn" id="sheetSave">予定を作成</button></div></form>
+<section class="bottom-sheet liflow-event-sheet" id="eventSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+ <div class="sheet-grip"></div>
+ <div class="sheet-head"><h2 id="sheetTitle">予定を追加</h2><button class="sheet-close" id="sheetClose" type="button" aria-label="閉じる">×</button></div>
+ <form id="sheetForm">
+  <div class="event-create-body">
+   <label class="event-title-field">予定名<input id="sheetEventTitle" required maxlength="80" placeholder="予定の名前を入力"></label>
+   <label class="event-date-field">日付<input id="sheetEventDate" type="date" required></label>
+   <section class="event-time-card" id="eventTimeCard">
+    <div class="event-time-heading"><span>時間</span><label class="event-all-day"><input id="sheetEventAllDay" type="checkbox"> 終日</label></div>
+    <div class="event-time-row" id="eventTimeFields">
+     <label><span>開始</span><input id="sheetEventStart" type="time" step="300" required></label>
+     <span class="event-time-separator">–</span>
+     <label><span>終了</span><input id="sheetEventEnd" type="time" step="300" required></label>
+    </div>
+    <div class="event-duration-row"><span id="eventDurationLabel">所要時間 1時間</span><div class="event-time-adjust"><button type="button" id="eventStartMinus" aria-label="開始時刻を5分戻す">−</button><button type="button" id="eventStartPlus" aria-label="開始時刻を5分進める">＋</button></div></div>
+    <div class="event-duration-presets" id="eventDurationPresets">
+     <button type="button" data-duration="15">15分</button><button type="button" data-duration="30">30分</button><button type="button" data-duration="45">45分</button><button type="button" data-duration="60" class="active">1時間</button><button type="button" data-duration="90">1.5時間</button><button type="button" data-duration="120">2時間</button>
+    </div>
+   </section>
+   <details class="event-extra-settings" id="eventExtraSettings">
+    <summary>詳細設定</summary>
+    <div class="sheet-fields">
+     <label>カテゴリー<div class="tag-select-row"><select id="sheetEventTag"><option>学校</option><option>勉強</option><option>部活</option><option>プライベート</option><option>その他</option></select><button type="button" class="btn light small add-tag-btn" id="addSheetEventTag" title="タグを追加">＋</button><button type="button" class="btn light small add-tag-btn" id="deleteSheetEventTag" title="選択中のタグを削除">−</button></div></label>
+     <label>通知<select id="sheetEventReminder"><option value="0">通知しない</option><option value="-1">予定の時刻</option><option value="5">5分前</option><option value="10">10分前</option><option value="15">15分前</option><option value="30">30分前</option><option value="60">1時間前</option><option value="-2">当日の朝（7:00）</option><option value="1440">前日</option><option value="10080">一週間前</option></select></label>
+     <label>繰り返し<select id="sheetEventRepeat"><option value="none">繰り返さない</option><option value="daily">毎日</option><option value="weekly">毎週</option><option value="weekdays">平日</option></select></label>
+     <label>繰り返し終了日<input id="sheetEventRepeatUntil" type="date"></label>
+     <label class="full">メモ<textarea id="sheetEventNote" placeholder="メモ（任意）"></textarea></label>
+    </div>
+   </details>
+  </div>
+  <div class="sheet-actions event-create-actions"><button type="button" class="btn ghost" id="sheetDelete" style="display:none;margin-right:auto">削除</button><button type="button" class="btn light" id="sheetCancel">キャンセル</button><button type="submit" class="btn" id="sheetSave">追加する</button></div>
+ </form>
 </section>
 <section class="bottom-sheet" id="taskSheet" role="dialog" aria-modal="true" aria-labelledby="taskSheetTitle">
  <div class="sheet-grip"></div>
