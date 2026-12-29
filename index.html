@@ -3149,11 +3149,11 @@ function renderMonth(){
   const weekdays=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   $("#monthTitle").textContent=monthNames[m]+" "+y;
   $("#monthSelectedWeekday").textContent=weekdays[selectedDate.getDay()];
-  $("#monthSelectedDay").textContent=selectedDate.getDate();
+  $("#monthSelectedDay").textContent=(m+1)+"."+String(selectedDate.getDate()).padStart(2,"0");
   const selectedEvents=getEventsForDate(selectedKey);
   const selectedLinked=new Set(selectedEvents.filter(e=>e.taskId!=null).map(e=>String(e.taskId)));
   const summary=[...selectedEvents.map(e=>({title:e.title,time:e.allDay?"終日":(e.start&&e.end?e.start+" – "+e.end:(e.start||"")),tag:e.tag||"その他"})),...tasks.filter(t=>t.plannedDate===selectedKey&&!selectedLinked.has(String(t.id))).map(t=>({title:t.title,time:t.plannedTime||"",tag:t.tag||"勉強"}))].slice(0,3);
-   $("#monthSelectedEvents").innerHTML=summary.length?summary.map(item=>{const st=tagStyle(item.tag);return '<div class="month-summary-event"><span class="month-summary-dot" style="background:'+st.border+'"></span><div><b>'+esc(item.title)+'</b><small>'+esc(item.time)+'</small></div></div>'}).join(""):'<div class="month-summary-empty">予定はありません</div>';
+   $("#monthSelectedEvents").innerHTML=summary.length?summary.map(item=>{const st=tagStyle(item.tag);return '<div class="month-summary-event"><span class="month-summary-dot" style="background:'+st.border+'"></span><small>'+esc(item.time||"") +'</small><b>'+esc(item.title)+'</b></div>'}).join(""):'<div class="month-summary-empty">予定はありません</div>';
 const first=new Date(y,m,1),startDate=new Date(y,m,1-first.getDay()),last=new Date(y,m+1,0),count=Math.ceil((first.getDay()+last.getDate())/7)*7;
   let html=weekdays.map(x=>'<div class="weekday">'+x+'</div>').join("");
   for(let i=0;i<count;i++){
