@@ -2413,6 +2413,47 @@ body:has(#liflowApp.month-active){
 #eventSheet .event-inline-clock .clock-number.selected{background:var(--green);color:#fff}
 #eventSheet .event-duration-presets button[data-action="end-time"]{grid-column:span 3;background:var(--green2);border-color:var(--accent-border);color:var(--accent-ink);font-weight:700}
 #eventSheet .event-duration-presets button.active{background:var(--green2);border-color:var(--green);color:var(--accent-ink)}
+
+/* Liflow event sheet: borderless elements */
+#eventSheet .event-title-field input,
+#eventSheet .event-date-field input,
+#eventSheet .event-time-card,
+#eventSheet .event-time-row input,
+#eventSheet .event-extra-settings,
+#eventSheet .event-extra-settings input,
+#eventSheet .event-extra-settings select,
+#eventSheet .event-extra-settings textarea,
+#eventSheet .event-duration-presets button,
+#eventSheet .event-clock-trigger,
+#eventSheet .event-inline-clock,
+#eventSheet .event-inline-clock .clock-face,
+#eventSheet .event-create-actions #sheetCancel {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#eventSheet .event-create-actions {
+  border-top: 0 !important;
+}
+#eventSheet .event-title-field input,
+#eventSheet .event-date-field input,
+#eventSheet .event-time-row input,
+#eventSheet .event-extra-settings input,
+#eventSheet .event-extra-settings select,
+#eventSheet .event-extra-settings textarea,
+#eventSheet .event-clock-trigger {
+  background: #FFFFFF;
+}
+#eventSheet .event-time-card {
+  background: transparent;
+  padding-left: 0;
+  padding-right: 0;
+}
+#eventSheet .event-inline-clock {
+  background: transparent;
+  padding-left: 0;
+  padding-right: 0;
+}
+
 </style>
 
 
