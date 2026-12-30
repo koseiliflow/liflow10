@@ -3530,15 +3530,18 @@ $('#homeTaskDayClose').onclick=()=>{
  $('#homeTaskSummaryTrigger').setAttribute('aria-expanded','false');
 };
 function openSheet(date,start='09:00',end='10:00',ev=null,occurrence=null){
- closeSheets();sheetEditingId=ev?ev.id:null;sheetEditingOccurrence=occurrence;
+ closeSheets();
+ // Open the dialog immediately so a clock-dial rendering issue cannot leave both plus buttons inert.
+ backdrop.classList.add('open');eventSheet.classList.add('open');
+ sheetEditingId=ev?ev.id:null;sheetEditingOccurrence=occurrence;
  $('#sheetTitle').textContent=ev?'予定を編集':'予定を追加';$('#sheetSave').textContent=ev?'変更を保存':'追加する';$('#sheetDelete').style.display=ev?'':'none';
  $('#sheetEventTitle').value=ev?.title||'';$('#sheetEventDate').value=occurrence||ev?.date||date;$('#sheetEventReminder').value=String(ev?.reminderMinutes??0);$('#sheetEventTag').value=ev?.tag||'その他';$('#sheetEventAllDay').checked=!!ev?.allDay;$('#sheetEventStart').value=ev?.start||start;$('#sheetEventEnd').value=ev?.end||end;$('#eventTimeFields').style.display=ev?.allDay?'none':'';$('#eventDurationPresets').style.display=ev?.allDay?'none':'';$('#eventDurationLabel').style.display=ev?.allDay?'none':'';
  $('#sheetEventStart').dataset.duration=String(ev?(mins(ev.end)-mins(ev.start)+(ev.endDayOffset?1440:0)):60);
  $('#sheetEventStart').disabled=$('#sheetEventAllDay').checked;$('#sheetEventEnd').disabled=$('#sheetEventAllDay').checked;$('#sheetEventStart').required=!$('#sheetEventAllDay').checked;$('#sheetEventEnd').required=!$('#sheetEventAllDay').checked;
  $('#sheetEventRepeat').value=ev?.repeat||'none';$('#sheetEventRepeatUntil').value=ev?.repeatUntil||'';$('#sheetEventNote').value=ev?.note||'';$('#eventExtraSettings').open=false;
  updateEventDurationUI();
- selectClockTarget('start');
- backdrop.classList.add('open');eventSheet.classList.add('open');setTimeout(()=>$('#sheetEventTitle').focus(),180);
+ try{selectClockTarget('start')}catch(error){console.error('Liflow clock dial initialization failed:',error)}
+ setTimeout(()=>$('#sheetEventTitle').focus(),180);
 }
 function eventEndOffset(){return $('#sheetEventEnd').value&&$('#sheetEventStart').value&&mins($('#sheetEventEnd').value)<=mins($('#sheetEventStart').value)?1:0}
 function updateEventDurationUI(){
