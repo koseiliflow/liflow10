@@ -3658,12 +3658,20 @@ function clockCoordinates(e){
  const x=e.clientX-rect.left-rect.width/2,y=e.clientY-rect.top-rect.height/2;
  return {angle:(Math.atan2(x,-y)*180/Math.PI+360)%360,radius:Math.hypot(x,y)/(rect.width/2)};
 }
+function clockRefreshValues(){
+ const digital=clockFace.querySelector('.clock-digital-time');
+ if(digital)digital.textContent=clockPad(clockHour)+':'+clockPad(clockMinute);
+ $('#eventClockReadout').textContent=clockPad(clockHour)+':'+clockPad(clockMinute);
+ const ring=clockRing();
+ if(ring){ring.setAttribute('aria-valuenow',String(clockMinute));ring.setAttribute('aria-valuetext',clockMinute+'分');}
+ clockFace.querySelectorAll('.clock-minute-label').forEach((el,i)=>el.classList.toggle('selected',i*5===clockMinute));
+}
 function clockSetMinute(next){
  const value=((next%60)+60)%60;
  if(value===clockMinute)return;
  clockMinute=value;
  try{if(navigator.vibrate)navigator.vibrate(7)}catch(_){}
- clockApplyAndRender();
+ clockSync();clockRefreshValues();
 }
 const clockRing=()=>$('#clockMinuteRing');
 function clockStopDrag(e,cancelled=false){
@@ -3719,8 +3727,6 @@ clockFace.addEventListener('keydown',e=>{
  if(!['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].includes(e.key))return;
  e.preventDefault();clockSetMinute(clockMinute+(['ArrowUp','ArrowRight'].includes(e.key)?5:-5));
 });
-$('#clockHourValue').remove();
-$('#clockMinuteValue').remove();
 selectClockTarget('start');
 function eventById(id){return events.find(x=>String(x.id)===String(id))}
 function showEventDetail(id,occurrence){let ev=eventById(id);if(!ev)return;detailEventId=id;detailOccurrence=occurrence||ev.date;$('#detailTitle').textContent=ev.title;$('#detailMeta').innerHTML=`<span>${detailOccurrence}</span><span>${ev.allDay?'終日':`${ev.start} – ${ev.end}${ev.endDayOffset?'（翌日）':''}`}</span><span class="tag-dot" style="${tagInline(ev.tag||'その他')}">${esc(ev.tag||'その他')}</span>${ev.repeat&&ev.repeat!=='none'?'<span>繰り返し</span>':''}`;$('#detailNote').textContent=ev.note||'';$('#detailNote').style.display=ev.note?'':'none';backdrop.classList.add('open');detailSheet.classList.add('open')}
