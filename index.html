@@ -803,6 +803,23 @@ main{flex:1;min-width:0;padding:32px clamp(18px,4vw,54px);max-width:1600px;margi
 #eventSheet .event-inline-clock .clock-number.selected{box-shadow:0 2px 7px #356b5030}
 @media(max-width:420px){#eventSheet .event-inline-clock .clock-face{width:min(250px,76vw)}}
 
+
+/* Integrated analog time picker: inner hours + draggable outer minutes */
+#eventSheet .event-inline-clock .clock-face.integrated-time-dial{width:min(300px,78vw);max-width:100%;height:auto;aspect-ratio:1;margin:8px auto 10px;border-radius:50%;position:relative;overflow:visible;background:radial-gradient(circle,#fff 0%,#fff 74%,#F0F3F9 74%,#F0F3F9 100%);border:1px solid #E5EAF2;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#eventSheet .event-inline-clock .clock-face.integrated-time-dial:before{display:none}
+#eventSheet .event-inline-clock .clock-minute-ring{position:absolute;inset:0;border-radius:50%;touch-action:none;cursor:grab}
+#eventSheet .event-inline-clock .clock-minute-ring.dragging{cursor:grabbing}
+#eventSheet .event-inline-clock .clock-minute-tick{position:absolute;width:3px;height:3px;transform:translate(-50%,-50%);border-radius:50%;background:#C9D2E2;pointer-events:none}
+#eventSheet .event-inline-clock .clock-minute-label{position:absolute;transform:translate(-50%,-50%);width:35px;height:35px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#8992A3;font-size:12px;font-weight:600;pointer-events:none;padding:0}
+#eventSheet .event-inline-clock .clock-minute-label.selected{background:#4865ED;color:#fff;box-shadow:0 3px 10px #4865ED40}
+#eventSheet .event-inline-clock .clock-hour-layer{position:absolute;inset:0;pointer-events:none}
+#eventSheet .event-inline-clock .clock-hour-choice{position:absolute;transform:translate(-50%,-50%);width:12%;height:12%;min-width:34px;min-height:34px;border:0;border-radius:50%;background:transparent;color:#353846;font-size:19px;font-weight:550;pointer-events:auto;padding:0;touch-action:manipulation;transition:background .12s,color .12s}
+#eventSheet .event-inline-clock .clock-hour-choice.selected{background:#E9EDFF;color:#4663ED;font-weight:750}
+#eventSheet .event-inline-clock .clock-hour-choice:focus-visible,#eventSheet .event-inline-clock .clock-period-toggle:focus-visible{outline:2px solid #4663ED;outline-offset:2px}
+#eventSheet .event-inline-clock .clock-center-display{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;pointer-events:none}
+#eventSheet .event-inline-clock .clock-digital-time{font-size:clamp(25px,7vw,34px);font-weight:750;letter-spacing:-1.5px;line-height:1.1;color:#202B43;font-variant-numeric:tabular-nums;white-space:nowrap}
+#eventSheet .event-inline-clock .clock-period-toggle{pointer-events:auto;border:0;border-radius:8px;background:#F1F3F8;color:#555C71;padding:5px 11px;font-size:12px;font-weight:650;cursor:pointer;touch-action:manipulation}
+@media(max-width:420px){#eventSheet .event-inline-clock .clock-face.integrated-time-dial{width:min(300px,78vw)}#eventSheet .event-inline-clock .clock-minute-label{width:32px;height:32px;font-size:11px}#eventSheet .event-inline-clock .clock-hour-choice{font-size:17px}}
 </style>
 
 <style>
