@@ -3580,12 +3580,17 @@ function renderClockDial(){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
  svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('aria-hidden','true');
  svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none';
+ const handGroup=document.createElementNS('http://www.w3.org/2000/svg','g');
+ handGroup.setAttribute('id','clockHandGroup');
+ const innerHand=clockStage==='hour'&&(clockDraftHour===0||clockDraftHour>=13);
+ const handRadius=innerHand?27:39;
  const line=document.createElementNS('http://www.w3.org/2000/svg','line');
- line.setAttribute('x1','50');line.setAttribute('y1','50');line.setAttribute('x2',String(hand.x));line.setAttribute('y2',String(hand.y));
+ line.setAttribute('x1','50');line.setAttribute('y1','50');line.setAttribute('x2','50');line.setAttribute('y2',String(50-handRadius));
  line.setAttribute('stroke','#4D9872');line.setAttribute('stroke-width','1.5');line.setAttribute('stroke-linecap','round');
  const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
- dot.setAttribute('cx',String(hand.x));dot.setAttribute('cy',String(hand.y));dot.setAttribute('r','2.2');dot.setAttribute('fill','#4D9872');
- svg.append(line,dot);face.appendChild(svg);
+ dot.setAttribute('cx','50');dot.setAttribute('cy',String(50-handRadius));dot.setAttribute('r','2.2');dot.setAttribute('fill','#4D9872');
+ handGroup.setAttribute('transform','rotate('+((clockStage==='hour'?clockDraftHour%12:clockDraftMinute/5)*30)+' 50 50)');
+ handGroup.append(line,dot);svg.appendChild(handGroup);face.appendChild(svg);
  const values=clockStage==='hour'?Array.from({length:24},(_,i)=>i):Array.from({length:12},(_,i)=>i*5);
  values.forEach(v=>{
   let angleIndex=clockStage==='hour'?v%12:v/5;
@@ -3617,15 +3622,34 @@ function applyClockDraft(){const v=clockDraftHour*60+clockDraftMinute;if(activeC
 function selectClockTarget(which){activeClockTarget=which;const id=which==='start'?'sheetEventStart':'sheetEventEnd';const [h,m]=($('#'+id).value||'09:00').split(':').map(Number);clockDraftHour=h;clockDraftMinute=Math.round(m/CLOCK_MINUTE_STEP)*CLOCK_MINUTE_STEP%60;clockStage='hour';$('#eventClockTitle').textContent=which==='start'?'開始時間':'終了時間';renderClockDial()}
 function clockHandlePointer(e){
  if(!clockPointerActive)return;
- clockPointFromEvent(e);applyClockDraft();renderClockDial();
+ const face=$('#eventClockFace'),rect=face.getBoundingClientRect();
+ const dx=e.clientX-(rect.left+rect.width/2),dy=e.clientY-(rect.top+rect.height/2);
+ let angle=Math.atan2(dy,dx)+Math.PI/2;if(angle<0)angle+=Math.PI*2;
+ const rawIndex=angle/(Math.PI*2/12);
+ const snapped=Math.round(rawIndex)%12;
+ const radius=Math.hypot(dx,dy)/(Math.min(rect.width,rect.height)/2);
+ if(clockStage==='minute')clockDraftMinute=(snapped*5)%60;
+ else if(radius<.34)clockDraftHour=snapped===0?0:snapped+12;
+ else clockDraftHour=snapped===0?12:snapped;
+ const ringRadius=clockStage==='hour'&&(clockDraftHour===0||clockDraftHour>=13)?27:39;
+ const handGroup=face.querySelector('#clockHandGroup');
+ if(handGroup)handGroup.setAttribute('transform','rotate('+(rawIndex*30)+' 50 50)');
+ const current=clockStage==='hour'?clockDraftHour:clockDraftMinute;
+ face.querySelectorAll('.clock-number').forEach(b=>{
+  const selected=Number(b.textContent)===current;
+  b.classList.toggle('selected',selected);b.setAttribute('aria-selected',String(selected));
+ });
+ $('#clockHourValue').textContent=String(clockDraftHour).padStart(2,'0');
+ $('#clockMinuteValue').textContent=String(clockDraftMinute).padStart(2,'0');
+ $('#eventClockReadout').textContent=String(clockDraftHour).padStart(2,'0')+':'+String(clockDraftMinute).padStart(2,'0');
+ applyClockDraft();
 }
 const eventClockFace=$('#eventClockFace');
 eventClockFace.style.touchAction='none';
 eventClockFace.addEventListener('pointerdown',e=>{
- if(e.target.closest?.('.clock-number'))return;
  if(e.button!==undefined&&e.button!==0)return;
  clockPointerActive=true;eventClockFace.setPointerCapture?.(e.pointerId);
- clockHandlePointer(e);e.preventDefault();
+ clockHandlePointer(e);
 });
 eventClockFace.addEventListener('pointermove',e=>{if(clockPointerActive){clockHandlePointer(e);e.preventDefault()}});
 const stopClockPointer=e=>{if(!clockPointerActive)return;clockPointerActive=false;if(eventClockFace.hasPointerCapture?.(e.pointerId))eventClockFace.releasePointerCapture(e.pointerId)};
