@@ -802,6 +802,15 @@ main{flex:1;min-width:0;padding:32px clamp(18px,4vw,54px);max-width:1600px;margi
 #eventSheet .event-inline-clock .clock-number:focus-visible{outline:2px solid #356B50;outline-offset:2px}
 #eventSheet .event-inline-clock .clock-number.selected{box-shadow:0 2px 7px #356b5030}
 @media(max-width:420px){#eventSheet .event-inline-clock .clock-face{width:min(250px,76vw)}}
+
+/* Clear 24-hour selection grid for the hour stage */
+#eventSheet .event-inline-clock .clock-face.hour-grid-mode{width:100%;height:auto;aspect-ratio:auto;margin:8px auto 10px;padding:0;background:transparent;border:0;border-radius:0;touch-action:manipulation}
+#eventSheet .event-inline-clock .clock-face.hour-grid-mode:before{display:none}
+#eventSheet .event-inline-clock .clock-hour-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;width:100%}
+#eventSheet .event-inline-clock .clock-hour-option{min-width:0;min-height:40px;border:1px solid #DCE8DF;border-radius:10px;background:#fff;color:#40584A;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;cursor:pointer;touch-action:manipulation}
+#eventSheet .event-inline-clock .clock-hour-option.selected{background:#4D9872;border-color:#4D9872;color:#fff;box-shadow:0 2px 7px #356b5030}
+#eventSheet .event-inline-clock .clock-hour-option:focus-visible{outline:2px solid #356B50;outline-offset:2px}
+@media(max-width:420px){#eventSheet .event-inline-clock .clock-hour-grid{gap:6px}#eventSheet .event-inline-clock .clock-hour-option{min-height:42px;font-size:14px}}
 </style>
 
 <style>
@@ -3572,46 +3581,42 @@ function clockHandPoint(){
 }
 function renderClockDial(){
  const face=$('#eventClockFace');face.innerHTML='';
- face.setAttribute('role','listbox');
+ face.classList.toggle('hour-grid-mode',clockStage==='hour');
+ face.setAttribute('role',clockStage==='hour'?'group':'listbox');
  face.setAttribute('aria-label',clockStage==='hour'?'時刻の時を選択':'時刻の分を選択');
- face.setAttribute('tabindex','0');
+ face.setAttribute('tabindex',clockStage==='hour'?'-1':'0');
  face.setAttribute('aria-describedby','eventClockReadout');
- const hand=clockHandPoint();
- const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
- svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('aria-hidden','true');
- svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none';
- const handGroup=document.createElementNS('http://www.w3.org/2000/svg','g');
- handGroup.setAttribute('id','clockHandGroup');
- const innerHand=clockStage==='hour'&&(clockDraftHour===0||clockDraftHour>=13);
- const handRadius=innerHand?27:39;
- const line=document.createElementNS('http://www.w3.org/2000/svg','line');
- line.setAttribute('x1','50');line.setAttribute('y1','50');line.setAttribute('x2','50');line.setAttribute('y2',String(50-handRadius));
- line.setAttribute('stroke','#4D9872');line.setAttribute('stroke-width','1.5');line.setAttribute('stroke-linecap','round');
- const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
- dot.setAttribute('cx','50');dot.setAttribute('cy',String(50-handRadius));dot.setAttribute('r','2.2');dot.setAttribute('fill','#4D9872');
- handGroup.setAttribute('transform','rotate('+((clockStage==='hour'?clockDraftHour%12:clockDraftMinute/5)*30)+' 50 50)');
- handGroup.append(line,dot);svg.appendChild(handGroup);face.appendChild(svg);
- const values=clockStage==='hour'?Array.from({length:24},(_,i)=>i):Array.from({length:12},(_,i)=>i*5);
- values.forEach(v=>{
-  let angleIndex=clockStage==='hour'?v%12:v/5;
-  const angle=angleIndex/12*Math.PI*2-Math.PI/2;
-  const inner=clockStage==='hour'&&(v===0||v>=13);
-  const radius=clockStage==='minute'?39:(inner?27:39);
-  const b=document.createElement('button');b.type='button';
-  b.className='clock-number'+(v===(clockStage==='hour'?clockDraftHour:clockDraftMinute)?' selected':'');
-  b.textContent=String(v).padStart(2,'0');
-  b.style.left=(50+radius*Math.cos(angle))+'%';b.style.top=(50+radius*Math.sin(angle))+'%';
-  b.setAttribute('role','option');
-  b.setAttribute('aria-label',clockStage==='hour'?v+'時':v+'分');
-  b.setAttribute('aria-selected',String(v===(clockStage==='hour'?clockDraftHour:clockDraftMinute)));
-  b.tabIndex=0;
-  b.onclick=()=>{
-   if(clockStage==='hour'){clockDraftHour=v;if(CLOCK_AUTO_ADVANCE)clockStage='minute'}
-   else clockDraftMinute=v;
-   applyClockDraft();renderClockDial();
-  };
-  face.appendChild(b);
- });
+ if(clockStage==='hour'){
+  const grid=document.createElement('div');grid.className='clock-hour-grid';grid.setAttribute('role','group');grid.setAttribute('aria-label','時刻');
+  for(let v=0;v<24;v++){
+   const b=document.createElement('button');b.type='button';b.className='clock-hour-option'+(v===clockDraftHour?' selected':'');
+   b.textContent=String(v).padStart(2,'0');b.setAttribute('aria-label',v+'時');b.setAttribute('aria-pressed',String(v===clockDraftHour));
+   b.onclick=()=>{clockDraftHour=v;clockStage='minute';applyClockDraft();renderClockDial()};
+   grid.appendChild(b);
+  }
+  face.appendChild(grid);
+ }else{
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('aria-hidden','true');
+  svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none';
+  const handGroup=document.createElementNS('http://www.w3.org/2000/svg','g');handGroup.setAttribute('id','clockHandGroup');
+  const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+  line.setAttribute('x1','50');line.setAttribute('y1','50');line.setAttribute('x2','50');line.setAttribute('y2','11');
+  line.setAttribute('stroke','#4D9872');line.setAttribute('stroke-width','1.5');line.setAttribute('stroke-linecap','round');
+  const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  dot.setAttribute('cx','50');dot.setAttribute('cy','11');dot.setAttribute('r','2.2');dot.setAttribute('fill','#4D9872');
+  handGroup.setAttribute('transform','rotate('+(clockDraftMinute/5*30)+' 50 50)');
+  handGroup.append(line,dot);svg.appendChild(handGroup);face.appendChild(svg);
+  Array.from({length:12},(_,i)=>i*5).forEach(v=>{
+   const angle=(v/5)/12*Math.PI*2-Math.PI/2;
+   const b=document.createElement('button');b.type='button';b.className='clock-number'+(v===clockDraftMinute?' selected':'');
+   b.textContent=String(v).padStart(2,'0');
+   b.style.left=(50+39*Math.cos(angle))+'%';b.style.top=(50+39*Math.sin(angle))+'%';
+   b.setAttribute('role','option');b.setAttribute('aria-label',v+'分');b.setAttribute('aria-selected',String(v===clockDraftMinute));b.tabIndex=0;
+   b.onclick=()=>{clockDraftMinute=v;applyClockDraft();renderClockDial()};
+   face.appendChild(b);
+  });
+ }
  $('#clockHourValue').textContent=String(clockDraftHour).padStart(2,'0');
  $('#clockMinuteValue').textContent=String(clockDraftMinute).padStart(2,'0');
  $('#clockHourValue').classList.toggle('active',clockStage==='hour');
@@ -3647,6 +3652,7 @@ function clockHandlePointer(e){
 const eventClockFace=$('#eventClockFace');
 eventClockFace.style.touchAction='none';
 eventClockFace.addEventListener('pointerdown',e=>{
+ if(clockStage==='hour')return;
  if(e.button!==undefined&&e.button!==0)return;
  clockPointerActive=true;eventClockFace.setPointerCapture?.(e.pointerId);
  clockHandlePointer(e);
