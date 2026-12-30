@@ -797,28 +797,28 @@ main{flex:1;min-width:0;padding:32px clamp(18px,4vw,54px);max-width:1600px;margi
 
 /* Clock Dial interaction and accessibility */
 #eventSheet .event-inline-clock .clock-face{touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:contain}
-#eventSheet .event-inline-clock .clock-face:focus-visible{outline:3px solid #8DB99A;outline-offset:4px}
+#eventSheet .event-inline-clock .clock-face:focus-visible{outline:3px solid var(--accent-border);outline-offset:4px}
 #eventSheet .event-inline-clock .clock-number{display:grid;place-items:center;z-index:1;min-width:34px;min-height:34px;cursor:pointer;touch-action:manipulation}
-#eventSheet .event-inline-clock .clock-number:focus-visible{outline:2px solid #356B50;outline-offset:2px}
+#eventSheet .event-inline-clock .clock-number:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
 #eventSheet .event-inline-clock .clock-number.selected{box-shadow:0 2px 7px #356b5030}
 @media(max-width:420px){#eventSheet .event-inline-clock .clock-face{width:min(250px,76vw)}}
 
 
 /* Integrated analog time picker: inner hours + draggable outer minutes */
-#eventSheet .event-inline-clock .clock-face.integrated-time-dial{width:min(300px,78vw);max-width:100%;height:auto;aspect-ratio:1;margin:8px auto 10px;border-radius:50%;position:relative;overflow:visible;background:radial-gradient(circle,#fff 0%,#fff 74%,#F0F3F9 74%,#F0F3F9 100%);border:1px solid #E5EAF2;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#eventSheet .event-inline-clock .clock-face.integrated-time-dial{width:min(300px,78vw);max-width:100%;height:auto;aspect-ratio:1;margin:8px auto 10px;border-radius:50%;position:relative;overflow:visible;background:radial-gradient(circle,#fff 0%,#fff 74%,var(--accent-tint) 74%,var(--accent-tint) 100%);border:1px solid var(--accent-line);touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #eventSheet .event-inline-clock .clock-face.integrated-time-dial:before{display:none}
 #eventSheet .event-inline-clock .clock-minute-ring{position:absolute;inset:0;border-radius:50%;touch-action:none;cursor:grab}
 #eventSheet .event-inline-clock .clock-minute-ring.dragging{cursor:grabbing}
-#eventSheet .event-inline-clock .clock-minute-tick{position:absolute;width:3px;height:3px;transform:translate(-50%,-50%);border-radius:50%;background:#C9D2E2;pointer-events:none}
-#eventSheet .event-inline-clock .clock-minute-label{position:absolute;transform:translate(-50%,-50%);width:35px;height:35px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#8992A3;font-size:12px;font-weight:600;pointer-events:none;padding:0}
-#eventSheet .event-inline-clock .clock-minute-label.selected{background:#4865ED;color:#fff;box-shadow:0 3px 10px #4865ED40}
+#eventSheet .event-inline-clock .clock-minute-tick{position:absolute;width:3px;height:3px;transform:translate(-50%,-50%);border-radius:50%;background:var(--accent-border);pointer-events:none}
+#eventSheet .event-inline-clock .clock-minute-label{position:absolute;transform:translate(-50%,-50%);width:35px;height:35px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:12px;font-weight:600;pointer-events:none;padding:0}
+#eventSheet .event-inline-clock .clock-minute-label.selected{background:var(--green);color:#fff;box-shadow:0 3px 10px color-mix(in srgb,var(--green) 28%,transparent)}
 #eventSheet .event-inline-clock .clock-hour-layer{position:absolute;inset:0;pointer-events:none}
-#eventSheet .event-inline-clock .clock-hour-choice{position:absolute;transform:translate(-50%,-50%);width:12%;height:12%;min-width:34px;min-height:34px;border:0;border-radius:50%;background:transparent;color:#353846;font-size:19px;font-weight:550;pointer-events:auto;padding:0;touch-action:manipulation;transition:background .12s,color .12s}
-#eventSheet .event-inline-clock .clock-hour-choice.selected{background:#E9EDFF;color:#4663ED;font-weight:750}
-#eventSheet .event-inline-clock .clock-hour-choice:focus-visible,#eventSheet .event-inline-clock .clock-period-toggle:focus-visible{outline:2px solid #4663ED;outline-offset:2px}
+#eventSheet .event-inline-clock .clock-hour-choice{position:absolute;transform:translate(-50%,-50%);width:12%;height:12%;min-width:34px;min-height:34px;border:0;border-radius:50%;background:transparent;color:var(--ink);font-size:19px;font-weight:550;pointer-events:auto;padding:0;touch-action:manipulation;transition:background .12s,color .12s}
+#eventSheet .event-inline-clock .clock-hour-choice.selected{background:var(--green2);color:var(--accent-ink);font-weight:750}
+#eventSheet .event-inline-clock .clock-hour-choice:focus-visible,#eventSheet .event-inline-clock .clock-period-toggle:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
 #eventSheet .event-inline-clock .clock-center-display{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;pointer-events:none}
-#eventSheet .event-inline-clock .clock-digital-time{font-size:clamp(25px,7vw,34px);font-weight:750;letter-spacing:-1.5px;line-height:1.1;color:#202B43;font-variant-numeric:tabular-nums;white-space:nowrap}
-#eventSheet .event-inline-clock .clock-period-toggle{pointer-events:auto;border:0;border-radius:8px;background:#F1F3F8;color:#555C71;padding:5px 11px;font-size:12px;font-weight:650;cursor:pointer;touch-action:manipulation}
+#eventSheet .event-inline-clock .clock-digital-time{font-size:clamp(25px,7vw,34px);font-weight:750;letter-spacing:-1.5px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+#eventSheet .event-inline-clock .clock-period-toggle{pointer-events:auto;border:0;border-radius:8px;background:var(--green2);color:var(--accent-ink);padding:5px 11px;font-size:12px;font-weight:650;cursor:pointer;touch-action:manipulation}
 @media(max-width:420px){#eventSheet .event-inline-clock .clock-face.integrated-time-dial{width:min(300px,78vw)}#eventSheet .event-inline-clock .clock-minute-label{width:32px;height:32px;font-size:11px}#eventSheet .event-inline-clock .clock-hour-choice{font-size:17px}}
 </style>
 
@@ -2395,24 +2395,24 @@ body:has(#liflowApp.month-active){
 #eventClockPicker .clock-value button{background:#E5EEE7;color:#607268;border-radius:10px;padding:5px 10px;font-size:28px;font-weight:750}
 #eventClockPicker .clock-value button.active{background:#DDEFE3;color:#356B50}
 #eventClockPicker .clock-face{width:270px;height:270px;max-width:100%;aspect-ratio:1;margin:0 auto 14px;border-radius:50%;background:#E8F0E9;border:1px solid #D6E3D8;position:relative}
-#eventClockPicker .clock-face:before{content:'';position:absolute;width:8px;height:8px;border-radius:50%;background:#4D9872;left:calc(50% - 4px);top:calc(50% - 4px)}
+#eventClockPicker .clock-face:before{content:'';position:absolute;width:8px;height:8px;border-radius:50%;background:var(--green);left:calc(50% - 4px);top:calc(50% - 4px)}
 #eventClockPicker .clock-number{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:transparent;color:#40584A;font-size:13px;font-weight:600}
 #eventClockPicker .clock-number.selected{background:#4D9872;color:#fff}
 #eventClockPicker .clock-actions{display:flex;justify-content:flex-end;gap:8px}
 #eventClockPicker .clock-actions button{padding:10px 16px;border-radius:11px;font-weight:650}
 #eventClockPicker .clock-cancel{background:#fff;color:#607268;border:1px solid #DCE6DE}
 #eventClockPicker .clock-ok{background:#4D9872;color:white}
-#eventSheet .event-inline-clock{background:#F8FAF8;border:1px solid #E1E9E2;border-radius:14px;padding:10px 12px}
-#eventSheet .event-inline-clock-head{display:flex;justify-content:space-between;align-items:center;color:#89978E;font-size:12px;font-weight:650}
-#eventSheet .event-inline-clock-head strong{font-size:15px;color:#304238;font-variant-numeric:tabular-nums}
+#eventSheet .event-inline-clock{background:var(--accent-tint);border:1px solid var(--accent-line);border-radius:14px;padding:10px 12px}
+#eventSheet .event-inline-clock-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:650}
+#eventSheet .event-inline-clock-head strong{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
 #eventSheet .event-inline-clock .clock-value{margin:3px 0 8px;font-size:25px}
 #eventSheet .event-inline-clock .clock-value button{font-size:24px;padding:2px 9px}
-#eventSheet .event-inline-clock .clock-face{width:min(250px,68vw);height:auto;aspect-ratio:1;margin:0 auto;border-radius:50%;background:#E8F0E9;border:1px solid #D6E3D8;position:relative}
+#eventSheet .event-inline-clock .clock-face{width:min(250px,68vw);height:auto;aspect-ratio:1;margin:0 auto;border-radius:50%;background:var(--accent-tint);border:1px solid var(--accent-border);position:relative}
 #eventSheet .event-inline-clock .clock-face:before{content:'';position:absolute;width:8px;height:8px;border-radius:50%;background:#4D9872;left:calc(50% - 4px);top:calc(50% - 4px)}
-#eventSheet .event-inline-clock .clock-number{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:transparent;color:#40584A;font-size:12px;font-weight:650}
-#eventSheet .event-inline-clock .clock-number.selected{background:#4D9872;color:#fff}
-#eventSheet .event-duration-presets button[data-action="end-time"]{grid-column:span 3;background:#EAF2EC;border-color:#BFD9C7;color:#356B50;font-weight:700}
-#eventSheet .event-duration-presets button.active{background:#DDEFE3;border-color:#4D9872;color:#356B50}
+#eventSheet .event-inline-clock .clock-number{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:transparent;color:var(--ink);font-size:12px;font-weight:650}
+#eventSheet .event-inline-clock .clock-number.selected{background:var(--green);color:#fff}
+#eventSheet .event-duration-presets button[data-action="end-time"]{grid-column:span 3;background:var(--green2);border-color:var(--accent-border);color:var(--accent-ink);font-weight:700}
+#eventSheet .event-duration-presets button.active{background:var(--green2);border-color:var(--green);color:var(--accent-ink)}
 </style>
 
 
