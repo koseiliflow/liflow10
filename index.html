@@ -2576,7 +2576,7 @@ body:has(#liflowApp.month-active){
  const SUPABASE_URL='https://roxmwfirtldirzdcarhu.supabase.co';
  const SUPABASE_ANON_KEY='sb_publishable_ITvQwNVcrebcwFDWLQTJig_o-MYrRdL';
  if(window.supabase?.createClient){
-  window.liflowSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'liflow-auth-v1'}});
+  window.liflowSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
  }
 </script>
 <script>
