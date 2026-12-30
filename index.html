@@ -2576,8 +2576,24 @@ body:has(#liflowApp.month-active){
  const SUPABASE_URL='https://roxmwfirtldirzdcarhu.supabase.co';
  const SUPABASE_ANON_KEY='sb_publishable_ITvQwNVcrebcwFDWLQTJig_o-MYrRdL';
  if(window.supabase?.createClient){
-  window.liflowSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
+  window.liflowSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  }
+ const loginForm=document.getElementById('loginForm');
+ const loginButton=loginForm?.querySelector('button[type="submit"]');
+ const authMessage=document.getElementById('authMessage');
+ const showLoginMessage=(value,type='error')=>{if(authMessage){authMessage.textContent=value;authMessage.className='auth-message show '+type;}};
+ loginForm?.addEventListener('submit',async event=>{
+  event.preventDefault();event.stopImmediatePropagation();
+  if(!window.liflowSupabase){showLoginMessage('Supabaseに接続できません。ページを再読み込みして、もう一度お試しください。');return;}
+  loginButton.disabled=true;loginButton.textContent='処理中…';showLoginMessage('ログインしています…','success');
+  try{
+   const {data,error}=await window.liflowSupabase.auth.signInWithPassword({email:document.getElementById('loginEmail').value.trim(),password:document.getElementById('loginPassword').value});
+   if(error)showLoginMessage('ログインできませんでした：'+error.message);
+   else if(data?.user){showLoginMessage('認証しました。Liflowを開いています…','success');if(typeof activateAccount==='function'&&(!currentUser||currentUser.id!==data.user.id))await activateAccount(data.user);}
+   else showLoginMessage('認証は完了しましたが、ログイン情報を取得できませんでした。もう一度お試しください。');
+  }catch(error){showLoginMessage('ログイン中にエラーが発生しました：'+(error?.message||'通信状態を確認してください。'));}
+  finally{loginButton.disabled=false;loginButton.textContent='ログイン';}
+ },true);
 </script>
 <script>
 const $=s=>document.querySelector(s), qsa=s=>[...document.querySelectorAll(s)];
@@ -3757,7 +3773,7 @@ function setSyncState(text){const el=$('#syncState');if(el)el.textContent=text;c
 function setAuthMode(mode){clearAuthMessage();const login=mode==='login';$('#loginForm').style.display=login?'grid':'none';$('#signupForm').style.display=login?'none':'grid';$('#showLogin').classList.toggle('active',login);$('#showSignup').classList.toggle('active',!login)}
 $('#showLogin').onclick=()=>setAuthMode('login');$('#showSignup').onclick=()=>setAuthMode('signup');
 function setAuthBusy(form,busy){const btn=form.querySelector('button[type="submit"]');btn.disabled=busy;btn.textContent=busy?'処理中…':(form.id==='loginForm'?'ログイン':'アカウントを作成')}
-$('#loginForm').onsubmit=async e=>{e.preventDefault();if(!window.liflowSupabase){setAuthMessage('Supabaseの接続設定がまだ完了していません。付属のセットアップ手順に従ってURLとAnon Keyを設定してください。','error');return}const form=e.currentTarget;setAuthBusy(form,true);try{const {data,error}=await window.liflowSupabase.auth.signInWithPassword({email:$('#loginEmail').value.trim(),password:$('#loginPassword').value});if(error)setAuthMessage(error.message,'error');else if(data?.user)await activateAccount(data.user);else setAuthMessage('ログイン情報を取得できませんでした。もう一度お試しください。','error')}catch(error){setAuthMessage('ログイン中にエラーが発生しました：'+(error?.message||'通信状態を確認してください。'),'error')}finally{setAuthBusy(form,false)}};
+$('#loginForm').onsubmit=async e=>{e.preventDefault();if(!window.liflowSupabase){setAuthMessage('Supabaseの接続設定がまだ完了していません。付属のセットアップ手順に従ってURLとAnon Keyを設定してください。','error');return}const form=e.currentTarget;setAuthBusy(form,true);const {error}=await window.liflowSupabase.auth.signInWithPassword({email:$('#loginEmail').value.trim(),password:$('#loginPassword').value});setAuthBusy(form,false);if(error)setAuthMessage(error.message,'error')};
 $('#signupForm').onsubmit=async e=>{e.preventDefault();if(!window.liflowSupabase){setAuthMessage('Supabaseの接続設定がまだ完了していません。付属のセットアップ手順に従ってURLとAnon Keyを設定してください。','error');return}const password=$('#signupPassword').value;if(password!==$('#signupPasswordConfirm').value){setAuthMessage('確認用パスワードが一致しません。','error');return}const form=e.currentTarget;setAuthBusy(form,true);const {data,error}=await window.liflowSupabase.auth.signUp({email:$('#signupEmail').value.trim(),password});setAuthBusy(form,false);if(error)setAuthMessage(error.message,'error');else if(data.session)setAuthMessage('アカウントを作成しました。ログインしています。','success');else setAuthMessage('確認メールを送信しました。メール内のリンクから登録を完了してください。','success')};
 $('#forgotPassword').onclick=async()=>{if(!window.liflowSupabase){setAuthMessage('先にSupabaseの接続設定を完了してください。','error');return}const email=$('#loginEmail').value.trim();if(!email){setAuthMessage('メールアドレスを入力してください。','error');return}const {error}=await window.liflowSupabase.auth.resetPasswordForEmail(email,{redirectTo:location.href});setAuthMessage(error?error.message:'パスワード再設定用のメールを送信しました。',''+(error?'error':'success'))};
 $('#logoutBtn').onclick=async()=>{if(window.liflowSupabase){await saveCloudData();await window.liflowSupabase.auth.signOut()}};
