@@ -2598,11 +2598,20 @@ body:has(#liflowApp.month-active){
   loginButton.textContent='処理中…';
   showLoginMessage('ログインしています…','success');
   try{
-   const {error}=await window.liflowSupabase.auth.signInWithPassword({
+   const {data,error}=await window.liflowSupabase.auth.signInWithPassword({
     email:document.getElementById('loginEmail').value.trim(),
     password:document.getElementById('loginPassword').value
    });
-   if(error)showLoginMessage('ログインできませんでした：'+error.message);
+   if(error){
+    showLoginMessage('ログインできませんでした：'+error.message);
+   }else if(data?.user){
+    showLoginMessage('認証しました。Liflowを開いています…','success');
+    if(typeof activateAccount==='function'&&(!currentUser||currentUser.id!==data.user.id)){
+     await activateAccount(data.user);
+    }
+   }else{
+    showLoginMessage('認証は完了しましたが、ログイン情報を取得できませんでした。もう一度お試しください。');
+   }
   }catch(error){
    showLoginMessage('ログイン中にエラーが発生しました：'+(error?.message||'通信状態を確認してください。'));
   }finally{
