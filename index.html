@@ -2576,7 +2576,7 @@ body:has(#liflowApp.month-active){
  const SUPABASE_URL='https://roxmwfirtldirzdcarhu.supabase.co';
  const SUPABASE_ANON_KEY='sb_publishable_ITvQwNVcrebcwFDWLQTJig_o-MYrRdL';
  if(window.supabase?.createClient){
-  window.liflowSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  window.liflowSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'sb-roxmwfirtldirzdcarhu-auth-token'}});
  }
  // ログイン送信処理はアプリ本体側に一本化する。
 </script>
