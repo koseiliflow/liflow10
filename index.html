@@ -3513,7 +3513,7 @@ function setEventStart(value,preserve=true){
  updateEventDurationUI();
 }
 function setEventEnd(value){
- let end=((value%1440)+1440)%1440;$('#sheetEventEnd').value=hm(end);
+ let end=((value%1440)+1440)%1440;$('#sheetEventEnd').value=hm(end);$('#eventEndClock').textContent=hm(end);
  $('#sheetEventEnd').dataset.endDayOffset=String(end<=mins($('#sheetEventStart').value)?1:0);
  updateEventDurationUI();
 }
