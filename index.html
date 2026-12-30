@@ -817,6 +817,12 @@ main{flex:1;min-width:0;padding:32px clamp(18px,4vw,54px);max-width:1600px;margi
 #eventSheet .event-inline-clock .clock-value select#clockHourValue:focus-visible{outline:2px solid #8DB99A;outline-offset:2px}
 #eventSheet .event-inline-clock .clock-value select#clockHourValue{background-image:linear-gradient(45deg,transparent 50%,#607268 50%),linear-gradient(135deg,#607268 50%,transparent 50%);background-position:calc(100% - 13px) 50%,calc(100% - 8px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
 
+
+#eventSheet .event-inline-clock-head{gap:8px}
+#eventSheet .event-inline-clock-head #eventClockReadout{display:none}
+#eventSheet .event-inline-clock-head #eventClockReset{margin-left:auto;width:30px;height:28px;border:0;border-radius:8px;background:#F1F3F8;color:#657087;font-size:19px;line-height:1;cursor:pointer}
+#eventSheet .event-inline-clock-head #eventClockReset:active{background:#E5EAF5}
+
 /* Integrated analog time picker: inner hours + draggable outer minutes */
 #eventSheet .event-inline-clock .clock-face.integrated-time-dial{width:min(300px,78vw);max-width:100%;height:auto;aspect-ratio:1;margin:8px auto 10px;border-radius:50%;position:relative;overflow:visible;background:radial-gradient(circle,#fff 0%,#fff 74%,#F0F3F9 74%,#F0F3F9 100%);border:1px solid #E5EAF2;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #eventSheet .event-inline-clock .clock-face.integrated-time-dial:before{display:none}
@@ -2547,7 +2553,7 @@ body:has(#liflowApp.month-active){
     <div class="event-time-heading"><span>時間</span><label class="event-all-day"><input id="sheetEventAllDay" type="checkbox"> 終日</label></div>
     <input id="sheetEventStart" type="hidden" value="09:00" required><input id="sheetEventEnd" type="hidden" value="10:00" required>
     <div id="eventTimeFields" class="event-inline-clock">
-     <div class="event-inline-clock-head"><span id="eventClockTitle">開始時間</span><strong id="eventClockReadout">09:00</strong></div>
+     <div class="event-inline-clock-head"><span id="eventClockTitle">開始時間</span><button type="button" id="eventClockReset" aria-label="現在時刻に戻す" title="現在時刻に戻す">↺</button><strong id="eventClockReadout">09:00</strong></div>
      
      <div class="clock-face" id="eventClockFace"></div>
     </div>
@@ -3651,6 +3657,7 @@ function selectClockTarget(which){
  clockHour=h%12||12;clockPM=h>=12;
  clockMinute=Math.round(m/CLOCK_MINUTE_STEP)*CLOCK_MINUTE_STEP%60;
  $('#eventClockTitle').textContent=which==='start'?'開始時間':'終了時間';
+ $('#eventClockReadout').textContent=clockPad(clockHour)+':'+clockPad(clockMinute);
  clockRender();
 }
 function clockCoordinates(e){
@@ -3728,6 +3735,11 @@ clockFace.addEventListener('keydown',e=>{
  e.preventDefault();clockSetMinute(clockMinute+(['ArrowUp','ArrowRight'].includes(e.key)?5:-5));
 });
 selectClockTarget('start');
+$('#eventClockReset').onclick=()=>{
+ const now=new Date(),rounded=new Date(Math.round(now.getTime()/300000)*300000),h=rounded.getHours();
+ clockHour=h%12||12;clockPM=h>=12;clockMinute=rounded.getMinutes();
+ clockApplyAndRender();
+};
 function eventById(id){return events.find(x=>String(x.id)===String(id))}
 function showEventDetail(id,occurrence){let ev=eventById(id);if(!ev)return;detailEventId=id;detailOccurrence=occurrence||ev.date;$('#detailTitle').textContent=ev.title;$('#detailMeta').innerHTML=`<span>${detailOccurrence}</span><span>${ev.allDay?'終日':`${ev.start} – ${ev.end}${ev.endDayOffset?'（翌日）':''}`}</span><span class="tag-dot" style="${tagInline(ev.tag||'その他')}">${esc(ev.tag||'その他')}</span>${ev.repeat&&ev.repeat!=='none'?'<span>繰り返し</span>':''}`;$('#detailNote').textContent=ev.note||'';$('#detailNote').style.display=ev.note?'':'none';backdrop.classList.add('open');detailSheet.classList.add('open')}
 function removeEventOccurrence(id,date){let ev=eventById(id);if(!ev)return;if(ev.repeat&&ev.repeat!=='none'){ev.skipDates=ev.skipDates||[];if(!ev.skipDates.includes(date))ev.skipDates.push(date)}else{events=events.filter(x=>x.id!==ev.id)}closeSheets();renderAll()}
