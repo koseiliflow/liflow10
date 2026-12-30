@@ -3531,7 +3531,7 @@ function adjustEventTime(which,delta){
 }
 $('#sheetEventStart').onchange=()=>{setEventStart(mins($('#sheetEventStart').value),true)};
 $('#sheetEventEnd').onchange=()=>{setEventEnd(mins($('#sheetEventEnd').value))};
-$('#eventDurationPresets [data-duration]').forEach(b=>b.onclick=()=>{let d=Number(b.dataset.duration);$('#sheetEventStart').dataset.duration=String(d);let end=mins($('#sheetEventStart').value)+d;$('#sheetEventEnd').value=hm(end%1440);$('#sheetEventEnd').dataset.endDayOffset=end>=1440?'1':'0';updateEventDurationUI()});
+qsa('#eventDurationPresets [data-duration]').forEach(b=>b.onclick=()=>{let d=Number(b.dataset.duration);$('#sheetEventStart').dataset.duration=String(d);let end=mins($('#sheetEventStart').value)+d;$('#sheetEventEnd').value=hm(end%1440);$('#sheetEventEnd').dataset.endDayOffset=end>=1440?'1':'0';updateEventDurationUI()});
 $('#eventDurationPresets [data-action="end-time"]').onclick=()=>selectClockTarget('end');
 
 let activeClockTarget='start',clockStage='hour',clockDraftHour=9,clockDraftMinute=0;
