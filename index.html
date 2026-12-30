@@ -3507,6 +3507,7 @@ function openSheet(date,start='09:00',end='10:00',ev=null,occurrence=null){
  $('#sheetEventStart').disabled=$('#sheetEventAllDay').checked;$('#sheetEventEnd').disabled=$('#sheetEventAllDay').checked;$('#sheetEventStart').required=!$('#sheetEventAllDay').checked;$('#sheetEventEnd').required=!$('#sheetEventAllDay').checked;
  $('#sheetEventRepeat').value=ev?.repeat||'none';$('#sheetEventRepeatUntil').value=ev?.repeatUntil||'';$('#sheetEventNote').value=ev?.note||'';$('#eventExtraSettings').open=false;
  updateEventDurationUI();
+ selectClockTarget('start');
  backdrop.classList.add('open');eventSheet.classList.add('open');setTimeout(()=>$('#sheetEventTitle').focus(),180);
 }
 function eventEndOffset(){return $('#sheetEventEnd').value&&$('#sheetEventStart').value&&mins($('#sheetEventEnd').value)<=mins($('#sheetEventStart').value)?1:0}
