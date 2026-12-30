@@ -811,6 +811,11 @@ main{flex:1;min-width:0;padding:32px clamp(18px,4vw,54px);max-width:1600px;margi
 #eventSheet .event-inline-clock .clock-hour-option.selected{background:#4D9872;border-color:#4D9872;color:#fff;box-shadow:0 2px 7px #356b5030}
 #eventSheet .event-inline-clock .clock-hour-option:focus-visible{outline:2px solid #356B50;outline-offset:2px}
 @media(max-width:420px){#eventSheet .event-inline-clock .clock-hour-grid{gap:6px}#eventSheet .event-inline-clock .clock-hour-option{min-height:42px;font-size:14px}}
+
+/* Compact hour picker paired with the minute clock dial */
+#eventSheet .event-inline-clock .clock-value select#clockHourValue{appearance:none;-webkit-appearance:none;min-width:66px;padding:3px 25px 3px 10px;border:1px solid #DCE6DE;border-radius:10px;background:#E5EEE7;color:#356B50;font-size:24px;font-weight:750;font-variant-numeric:tabular-nums;text-align:center;cursor:pointer}
+#eventSheet .event-inline-clock .clock-value select#clockHourValue:focus-visible{outline:2px solid #8DB99A;outline-offset:2px}
+#eventSheet .event-inline-clock .clock-value select#clockHourValue{background-image:linear-gradient(45deg,transparent 50%,#607268 50%),linear-gradient(135deg,#607268 50%,transparent 50%);background-position:calc(100% - 13px) 50%,calc(100% - 8px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
 </style>
 
 <style>
@@ -2526,7 +2531,7 @@ body:has(#liflowApp.month-active){
     <input id="sheetEventStart" type="hidden" value="09:00" required><input id="sheetEventEnd" type="hidden" value="10:00" required>
     <div id="eventTimeFields" class="event-inline-clock">
      <div class="event-inline-clock-head"><span id="eventClockTitle">開始時間</span><strong id="eventClockReadout">09:00</strong></div>
-     <div class="clock-value"><button type="button" id="clockHourValue" class="active">09</button><span>:</span><button type="button" id="clockMinuteValue">00</button></div>
+     <div class="clock-value"><select id="clockHourValue" aria-label="時"><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option></select><span>:</span><button type="button" id="clockMinuteValue">00</button></div>
      <div class="clock-face" id="eventClockFace"></div>
     </div>
     <div class="event-duration-row"><span id="eventDurationLabel">所要時間 1時間</span></div>
@@ -3552,7 +3557,7 @@ $('#sheetEventEnd').onchange=()=>{setEventEnd(mins($('#sheetEventEnd').value))};
 qsa('#eventDurationPresets [data-duration]').forEach(b=>b.onclick=()=>{let d=Number(b.dataset.duration);$('#sheetEventStart').dataset.duration=String(d);let end=mins($('#sheetEventStart').value)+d;$('#sheetEventEnd').value=hm(end%1440);$('#sheetEventEnd').dataset.endDayOffset=end>=1440?'1':'0';updateEventDurationUI()});
 $('#eventDurationPresets [data-action="end-time"]').onclick=()=>selectClockTarget('end');
 
-let activeClockTarget='start',clockStage='hour',clockDraftHour=9,clockDraftMinute=0;
+let activeClockTarget='start',clockStage='minute',clockDraftHour=9,clockDraftMinute=0;
 const CLOCK_MINUTE_STEP=5;
 const CLOCK_AUTO_ADVANCE=true;
 let clockPointerActive=false;
@@ -3581,12 +3586,12 @@ function clockHandPoint(){
 }
 function renderClockDial(){
  const face=$('#eventClockFace');face.innerHTML='';
- face.classList.toggle('hour-grid-mode',clockStage==='hour');
- face.setAttribute('role',clockStage==='hour'?'group':'listbox');
- face.setAttribute('aria-label',clockStage==='hour'?'時刻の時を選択':'時刻の分を選択');
- face.setAttribute('tabindex',clockStage==='hour'?'-1':'0');
+ face.classList.remove('hour-grid-mode');
+ face.setAttribute('role','listbox');
+ face.setAttribute('aria-label','時刻の分を選択');
+ face.setAttribute('tabindex','0');
  face.setAttribute('aria-describedby','eventClockReadout');
- if(clockStage==='hour'){
+ if(false){
   const grid=document.createElement('div');grid.className='clock-hour-grid';grid.setAttribute('role','group');grid.setAttribute('aria-label','時刻');
   for(let v=0;v<24;v++){
    const b=document.createElement('button');b.type='button';b.className='clock-hour-option'+(v===clockDraftHour?' selected':'');
@@ -3617,14 +3622,12 @@ function renderClockDial(){
    face.appendChild(b);
   });
  }
- $('#clockHourValue').textContent=String(clockDraftHour).padStart(2,'0');
+ $('#clockHourValue').value=String(clockDraftHour).padStart(2,'0');
  $('#clockMinuteValue').textContent=String(clockDraftMinute).padStart(2,'0');
- $('#clockHourValue').classList.toggle('active',clockStage==='hour');
- $('#clockMinuteValue').classList.toggle('active',clockStage==='minute');
  $('#eventClockReadout').textContent=String(clockDraftHour).padStart(2,'0')+':'+String(clockDraftMinute).padStart(2,'0');
 }
 function applyClockDraft(){const v=clockDraftHour*60+clockDraftMinute;if(activeClockTarget==='start')setEventStart(v,true);else setEventEnd(v)}
-function selectClockTarget(which){activeClockTarget=which;const id=which==='start'?'sheetEventStart':'sheetEventEnd';const [h,m]=($('#'+id).value||'09:00').split(':').map(Number);clockDraftHour=h;clockDraftMinute=Math.round(m/CLOCK_MINUTE_STEP)*CLOCK_MINUTE_STEP%60;clockStage='hour';$('#eventClockTitle').textContent=which==='start'?'開始時間':'終了時間';renderClockDial()}
+function selectClockTarget(which){activeClockTarget=which;const id=which==='start'?'sheetEventStart':'sheetEventEnd';const [h,m]=($('#'+id).value||'09:00').split(':').map(Number);clockDraftHour=h;clockDraftMinute=Math.round(m/CLOCK_MINUTE_STEP)*CLOCK_MINUTE_STEP%60;clockStage='minute';$('#eventClockTitle').textContent=which==='start'?'開始時間':'終了時間';renderClockDial()}
 function clockHandlePointer(e){
  if(!clockPointerActive)return;
  const face=$('#eventClockFace'),rect=face.getBoundingClientRect();
@@ -3668,7 +3671,7 @@ eventClockFace.addEventListener('keydown',e=>{
  else clockDraftMinute=(clockDraftMinute+delta*CLOCK_MINUTE_STEP+60)%60;
  applyClockDraft();renderClockDial();
 });
-$('#clockHourValue').onclick=()=>{clockStage='hour';renderClockDial()};
+$('#clockHourValue').onchange=()=>{clockDraftHour=Number($('#clockHourValue').value);applyClockDraft()};
 $('#clockMinuteValue').onclick=()=>{clockStage='minute';renderClockDial()};
 selectClockTarget('start');
 function eventById(id){return events.find(x=>String(x.id)===String(id))}
