@@ -2580,7 +2580,7 @@ document.addEventListener("submit",async event=>{
  event.preventDefault();
  event.stopImmediatePropagation();
  const form=event.target,button=form.querySelector('button[type="submit"]'),message=document.querySelector("#authMessage");
- const show=(value,type="error")=>{if(message){message.textContent=value;message.className="auth-message "+type}};
+ const show=(value,type="error")=>{if(message){message.textContent=value;message.className="auth-message show "+type}};
  if(!window.liflowSupabase){show("Supabaseに接続できません。ページを再読み込みして、もう一度お試しください。");return}
  button.disabled=true;button.textContent="処理中…";
  try{
