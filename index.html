@@ -816,6 +816,23 @@ main{flex:1;min-width:0;padding:32px clamp(18px,4vw,54px);max-width:1600px;margi
 #eventSheet .event-inline-clock .clock-value select#clockHourValue{appearance:none;-webkit-appearance:none;min-width:66px;padding:3px 25px 3px 10px;border:1px solid #DCE6DE;border-radius:10px;background:#E5EEE7;color:#356B50;font-size:24px;font-weight:750;font-variant-numeric:tabular-nums;text-align:center;cursor:pointer}
 #eventSheet .event-inline-clock .clock-value select#clockHourValue:focus-visible{outline:2px solid #8DB99A;outline-offset:2px}
 #eventSheet .event-inline-clock .clock-value select#clockHourValue{background-image:linear-gradient(45deg,transparent 50%,#607268 50%),linear-gradient(135deg,#607268 50%,transparent 50%);background-position:calc(100% - 13px) 50%,calc(100% - 8px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+
+/* Integrated analog time picker: inner hours + draggable outer minutes */
+#eventSheet .event-inline-clock .clock-face.integrated-time-dial{width:min(300px,78vw);max-width:100%;height:auto;aspect-ratio:1;margin:8px auto 10px;border-radius:50%;position:relative;overflow:visible;background:radial-gradient(circle,#fff 0%,#fff 74%,#F0F3F9 74%,#F0F3F9 100%);border:1px solid #E5EAF2;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#eventSheet .event-inline-clock .clock-face.integrated-time-dial:before{display:none}
+#eventSheet .event-inline-clock .clock-minute-ring{position:absolute;inset:0;border-radius:50%;touch-action:none;cursor:grab}
+#eventSheet .event-inline-clock .clock-minute-ring.dragging{cursor:grabbing}
+#eventSheet .event-inline-clock .clock-minute-tick{position:absolute;width:3px;height:3px;transform:translate(-50%,-50%);border-radius:50%;background:#C9D2E2;pointer-events:none}
+#eventSheet .event-inline-clock .clock-minute-label{position:absolute;transform:translate(-50%,-50%);width:35px;height:35px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#8992A3;font-size:12px;font-weight:600;pointer-events:none;padding:0}
+#eventSheet .event-inline-clock .clock-minute-label.selected{background:#4865ED;color:#fff;box-shadow:0 3px 10px #4865ED40}
+#eventSheet .event-inline-clock .clock-hour-layer{position:absolute;inset:0;pointer-events:none}
+#eventSheet .event-inline-clock .clock-hour-choice{position:absolute;transform:translate(-50%,-50%);width:12%;height:12%;min-width:34px;min-height:34px;border:0;border-radius:50%;background:transparent;color:#353846;font-size:19px;font-weight:550;pointer-events:auto;padding:0;touch-action:manipulation;transition:background .12s,color .12s}
+#eventSheet .event-inline-clock .clock-hour-choice.selected{background:#E9EDFF;color:#4663ED;font-weight:750}
+#eventSheet .event-inline-clock .clock-hour-choice:focus-visible,#eventSheet .event-inline-clock .clock-period-toggle:focus-visible{outline:2px solid #4663ED;outline-offset:2px}
+#eventSheet .event-inline-clock .clock-center-display{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;pointer-events:none}
+#eventSheet .event-inline-clock .clock-digital-time{font-size:clamp(25px,7vw,34px);font-weight:750;letter-spacing:-1.5px;line-height:1.1;color:#202B43;font-variant-numeric:tabular-nums;white-space:nowrap}
+#eventSheet .event-inline-clock .clock-period-toggle{pointer-events:auto;border:0;border-radius:8px;background:#F1F3F8;color:#555C71;padding:5px 11px;font-size:12px;font-weight:650;cursor:pointer;touch-action:manipulation}
+@media(max-width:420px){#eventSheet .event-inline-clock .clock-face.integrated-time-dial{width:min(300px,78vw)}#eventSheet .event-inline-clock .clock-minute-label{width:32px;height:32px;font-size:11px}#eventSheet .event-inline-clock .clock-hour-choice{font-size:17px}}
 </style>
 
 <style>
@@ -2531,7 +2548,7 @@ body:has(#liflowApp.month-active){
     <input id="sheetEventStart" type="hidden" value="09:00" required><input id="sheetEventEnd" type="hidden" value="10:00" required>
     <div id="eventTimeFields" class="event-inline-clock">
      <div class="event-inline-clock-head"><span id="eventClockTitle">開始時間</span><strong id="eventClockReadout">09:00</strong></div>
-     <div class="clock-value"><select id="clockHourValue" aria-label="時"><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option></select><span>:</span><button type="button" id="clockMinuteValue">00</button></div>
+     
      <div class="clock-face" id="eventClockFace"></div>
     </div>
     <div class="event-duration-row"><span id="eventDurationLabel">所要時間 1時間</span></div>
@@ -3557,122 +3574,153 @@ $('#sheetEventEnd').onchange=()=>{setEventEnd(mins($('#sheetEventEnd').value))};
 qsa('#eventDurationPresets [data-duration]').forEach(b=>b.onclick=()=>{let d=Number(b.dataset.duration);$('#sheetEventStart').dataset.duration=String(d);let end=mins($('#sheetEventStart').value)+d;$('#sheetEventEnd').value=hm(end%1440);$('#sheetEventEnd').dataset.endDayOffset=end>=1440?'1':'0';updateEventDurationUI()});
 $('#eventDurationPresets [data-action="end-time"]').onclick=()=>selectClockTarget('end');
 
-let activeClockTarget='start',clockStage='minute',clockDraftHour=9,clockDraftMinute=0;
+let activeClockTarget='start',clockHour=10,clockMinute=30,clockPM=false;
 const CLOCK_MINUTE_STEP=5;
-const CLOCK_AUTO_ADVANCE=true;
-let clockPointerActive=false;
-function clockPointFromEvent(e){
- const face=$('#eventClockFace'),rect=face.getBoundingClientRect();
- const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
- const dx=e.clientX-cx,dy=e.clientY-cy;
- let angle=Math.atan2(dy,dx)+Math.PI/2;
- if(angle<0)angle+=Math.PI*2;
- const index=Math.round(angle/(Math.PI*2/12))%12;
- const radius=Math.hypot(dx,dy)/(Math.min(rect.width,rect.height)/2);
- if(clockStage==='minute'){
-  clockDraftMinute=(index*5)%60;
- }else{
-  const inner=radius<.34;
-  if(inner)clockDraftHour=index===0?0:index+12;
-  else clockDraftHour=index===0?12:index;
+const CLOCK_TAP_THRESHOLD=8;
+let clockDrag=null,clockWheelTotal=0,clockLastWheel=0;
+const clockFace=$('#eventClockFace');
+const clockPad=n=>String(n).padStart(2,'0');
+function clockPosition(el,angle,radius){
+ const rad=angle*Math.PI/180;
+ el.style.left=(50+Math.sin(rad)*radius)+'%';
+ el.style.top=(50-Math.cos(rad)*radius)+'%';
+}
+function clockTo24(){return (clockHour%12)+(clockPM?12:0)}
+function clockSync(){
+ const h=clockTo24(),value=hm(h*60+clockMinute);
+ if(activeClockTarget==='start')setEventStart(h*60+clockMinute,true);
+ else setEventEnd(h*60+clockMinute);
+ $('#eventClockReadout').textContent=clockPad(clockHour)+':'+clockPad(clockMinute);
+}
+function clockRender(){
+ clockFace.innerHTML='';
+ clockFace.classList.add('integrated-time-dial');
+ clockFace.setAttribute('role','group');
+ clockFace.setAttribute('aria-label','時刻を選択。内側で時、外側で分を設定');
+ const ring=document.createElement('div');
+ ring.className='clock-minute-ring';
+ ring.id='clockMinuteRing';
+ ring.setAttribute('role','slider');
+ ring.setAttribute('tabindex','0');
+ ring.setAttribute('aria-label','分');
+ ring.setAttribute('aria-valuemin','0');
+ ring.setAttribute('aria-valuemax','55');
+ ring.setAttribute('aria-valuenow',String(clockMinute));
+ ring.setAttribute('aria-valuetext',clockMinute+'分');
+ for(let i=0;i<60;i++){
+  if(i%5===0)continue;
+  const tick=document.createElement('span');tick.className='clock-minute-tick';
+  clockPosition(tick,i*6,46);ring.appendChild(tick);
  }
-}
-function clockHandPoint(){
- const value=clockStage==='hour'?clockDraftHour%12:Math.round(clockDraftMinute/5)%12;
- const angle=value/12*Math.PI*2-Math.PI/2;
- const inner=clockStage==='hour'&&(clockDraftHour===0||clockDraftHour>=13);
- const radius=inner?27:39;
- return {x:50+radius*Math.cos(angle),y:50+radius*Math.sin(angle)};
-}
-function renderClockDial(){
- const face=$('#eventClockFace');face.innerHTML='';
- face.classList.remove('hour-grid-mode');
- face.setAttribute('role','listbox');
- face.setAttribute('aria-label','時刻の分を選択');
- face.setAttribute('tabindex','0');
- face.setAttribute('aria-describedby','eventClockReadout');
- if(false){
-  const grid=document.createElement('div');grid.className='clock-hour-grid';grid.setAttribute('role','group');grid.setAttribute('aria-label','時刻');
-  for(let v=0;v<24;v++){
-   const b=document.createElement('button');b.type='button';b.className='clock-hour-option'+(v===clockDraftHour?' selected':'');
-   b.textContent=String(v).padStart(2,'0');b.setAttribute('aria-label',v+'時');b.setAttribute('aria-pressed',String(v===clockDraftHour));
-   b.onclick=()=>{clockDraftHour=v;clockStage='minute';applyClockDraft();renderClockDial()};
-   grid.appendChild(b);
-  }
-  face.appendChild(grid);
- }else{
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('aria-hidden','true');
-  svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none';
-  const handGroup=document.createElementNS('http://www.w3.org/2000/svg','g');handGroup.setAttribute('id','clockHandGroup');
-  const line=document.createElementNS('http://www.w3.org/2000/svg','line');
-  line.setAttribute('x1','50');line.setAttribute('y1','50');line.setAttribute('x2','50');line.setAttribute('y2','11');
-  line.setAttribute('stroke','#4D9872');line.setAttribute('stroke-width','1.5');line.setAttribute('stroke-linecap','round');
-  const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
-  dot.setAttribute('cx','50');dot.setAttribute('cy','11');dot.setAttribute('r','2.2');dot.setAttribute('fill','#4D9872');
-  handGroup.setAttribute('transform','rotate('+(clockDraftMinute/5*30)+' 50 50)');
-  handGroup.append(line,dot);svg.appendChild(handGroup);face.appendChild(svg);
-  Array.from({length:12},(_,i)=>i*5).forEach(v=>{
-   const angle=(v/5)/12*Math.PI*2-Math.PI/2;
-   const b=document.createElement('button');b.type='button';b.className='clock-number'+(v===clockDraftMinute?' selected':'');
-   b.textContent=String(v).padStart(2,'0');
-   b.style.left=(50+39*Math.cos(angle))+'%';b.style.top=(50+39*Math.sin(angle))+'%';
-   b.setAttribute('role','option');b.setAttribute('aria-label',v+'分');b.setAttribute('aria-selected',String(v===clockDraftMinute));b.tabIndex=0;
-   b.onclick=()=>{clockDraftMinute=v;applyClockDraft();renderClockDial()};
-   face.appendChild(b);
-  });
+ for(let i=0;i<12;i++){
+  const v=i*5,el=document.createElement('button');
+  el.type='button';el.className='clock-minute-label'+(clockMinute===v?' selected':'');
+  el.textContent=clockPad(v);el.setAttribute('aria-label',v+'分');
+  clockPosition(el,i*30,43);
+  el.addEventListener('click',()=>{clockMinute=v;clockApplyAndRender()});
+  ring.appendChild(el);
  }
- $('#clockHourValue').value=String(clockDraftHour).padStart(2,'0');
- $('#clockMinuteValue').textContent=String(clockDraftMinute).padStart(2,'0');
- $('#eventClockReadout').textContent=String(clockDraftHour).padStart(2,'0')+':'+String(clockDraftMinute).padStart(2,'0');
+ clockFace.appendChild(ring);
+ const hourLayer=document.createElement('div');hourLayer.className='clock-hour-layer';
+ for(let i=1;i<=12;i++){
+  const el=document.createElement('button');el.type='button';
+  el.className='clock-hour-choice'+(clockHour===i?' selected':'');
+  el.textContent=String(i);el.setAttribute('aria-label',i+'時');
+  el.setAttribute('aria-pressed',String(clockHour===i));
+  clockPosition(el,i*30,29);
+  el.addEventListener('click',()=>{clockHour=i;clockApplyAndRender()});
+  hourLayer.appendChild(el);
+ }
+ clockFace.appendChild(hourLayer);
+ const center=document.createElement('div');center.className='clock-center-display';
+ const digital=document.createElement('div');digital.className='clock-digital-time';
+ digital.textContent=clockPad(clockHour)+':'+clockPad(clockMinute);
+ const period=document.createElement('button');period.type='button';period.className='clock-period-toggle';
+ period.textContent=clockPM?'午後':'午前';
+ period.setAttribute('aria-label','午前午後を切り替える');
+ period.addEventListener('click',()=>{clockPM=!clockPM;clockApplyAndRender()});
+ center.append(digital,period);clockFace.appendChild(center);
 }
-function applyClockDraft(){const v=clockDraftHour*60+clockDraftMinute;if(activeClockTarget==='start')setEventStart(v,true);else setEventEnd(v)}
-function selectClockTarget(which){activeClockTarget=which;const id=which==='start'?'sheetEventStart':'sheetEventEnd';const [h,m]=($('#'+id).value||'09:00').split(':').map(Number);clockDraftHour=h;clockDraftMinute=Math.round(m/CLOCK_MINUTE_STEP)*CLOCK_MINUTE_STEP%60;clockStage='minute';$('#eventClockTitle').textContent=which==='start'?'開始時間':'終了時間';renderClockDial()}
-function clockHandlePointer(e){
- if(!clockPointerActive)return;
- const face=$('#eventClockFace'),rect=face.getBoundingClientRect();
- const dx=e.clientX-(rect.left+rect.width/2),dy=e.clientY-(rect.top+rect.height/2);
- let angle=Math.atan2(dy,dx)+Math.PI/2;if(angle<0)angle+=Math.PI*2;
- const rawIndex=angle/(Math.PI*2/12);
- const snapped=Math.round(rawIndex)%12;
- const radius=Math.hypot(dx,dy)/(Math.min(rect.width,rect.height)/2);
- if(clockStage==='minute')clockDraftMinute=(snapped*5)%60;
- else if(radius<.34)clockDraftHour=snapped===0?0:snapped+12;
- else clockDraftHour=snapped===0?12:snapped;
- const ringRadius=clockStage==='hour'&&(clockDraftHour===0||clockDraftHour>=13)?27:39;
- const handGroup=face.querySelector('#clockHandGroup');
- if(handGroup)handGroup.setAttribute('transform','rotate('+(rawIndex*30)+' 50 50)');
- const current=clockStage==='hour'?clockDraftHour:clockDraftMinute;
- face.querySelectorAll('.clock-number').forEach(b=>{
-  const selected=Number(b.textContent)===current;
-  b.classList.toggle('selected',selected);b.setAttribute('aria-selected',String(selected));
- });
- $('#clockHourValue').textContent=String(clockDraftHour).padStart(2,'0');
- $('#clockMinuteValue').textContent=String(clockDraftMinute).padStart(2,'0');
- $('#eventClockReadout').textContent=String(clockDraftHour).padStart(2,'0')+':'+String(clockDraftMinute).padStart(2,'0');
- applyClockDraft();
+function clockApplyAndRender(){
+ clockSync();clockRender();
 }
-const eventClockFace=$('#eventClockFace');
-eventClockFace.style.touchAction='none';
-eventClockFace.addEventListener('pointerdown',e=>{
- if(clockStage==='hour')return;
- if(e.button!==undefined&&e.button!==0)return;
- clockPointerActive=true;eventClockFace.setPointerCapture?.(e.pointerId);
- clockHandlePointer(e);
+function selectClockTarget(which){
+ activeClockTarget=which;
+ const id=which==='start'?'sheetEventStart':'sheetEventEnd';
+ const [h,m]=($('#'+id).value||'09:00').split(':').map(Number);
+ clockHour=h%12||12;clockPM=h>=12;
+ clockMinute=Math.round(m/CLOCK_MINUTE_STEP)*CLOCK_MINUTE_STEP%60;
+ $('#eventClockTitle').textContent=which==='start'?'開始時間':'終了時間';
+ clockRender();
+}
+function clockCoordinates(e){
+ const rect=clockFace.getBoundingClientRect();
+ const x=e.clientX-rect.left-rect.width/2,y=e.clientY-rect.top-rect.height/2;
+ return {angle:(Math.atan2(x,-y)*180/Math.PI+360)%360,radius:Math.hypot(x,y)/(rect.width/2)};
+}
+function clockSetMinute(next){
+ const value=((next%60)+60)%60;
+ if(value===clockMinute)return;
+ clockMinute=value;
+ try{if(navigator.vibrate)navigator.vibrate(7)}catch(_){}
+ clockApplyAndRender();
+}
+const clockRing=()=>$('#clockMinuteRing');
+function clockStopDrag(e,cancelled=false){
+ if(!clockDrag||e.pointerId!==clockDrag.id)return;
+ if(!cancelled&&!clockDrag.moved&&!clockDrag.centerCrossed){
+  const pos=clockCoordinates(e);
+  if(pos.radius>=.365)clockSetMinute(Math.round(pos.angle/30)*5);
+ }
+ clockDrag=null;
+ const ring=clockRing();if(ring)ring.classList.remove('dragging');
+}
+clockFace.addEventListener('pointerdown',e=>{
+ const ring=clockRing();
+ if(!ring||clockDrag||(e.button!==undefined&&e.button!==0))return;
+ if(e.target.closest('.clock-hour-choice,.clock-period-toggle'))return;
+ const pos=clockCoordinates(e);
+ if(pos.radius<.365)return;
+ clockDrag={id:e.pointerId,x:e.clientX,y:e.clientY,previous:pos.angle,total:0,initial:clockMinute,moved:false,centerCrossed:false};
+ try{ring.setPointerCapture(e.pointerId)}catch(_){}
 });
-eventClockFace.addEventListener('pointermove',e=>{if(clockPointerActive){clockHandlePointer(e);e.preventDefault()}});
-const stopClockPointer=e=>{if(!clockPointerActive)return;clockPointerActive=false;if(eventClockFace.hasPointerCapture?.(e.pointerId))eventClockFace.releasePointerCapture(e.pointerId)};
-eventClockFace.addEventListener('pointerup',stopClockPointer);
-eventClockFace.addEventListener('pointercancel',stopClockPointer);
-eventClockFace.addEventListener('keydown',e=>{
- const delta=(e.key==='ArrowUp'||e.key==='ArrowRight')?1:(e.key==='ArrowDown'||e.key==='ArrowLeft')?-1:0;
- if(!delta)return;e.preventDefault();
- if(clockStage==='hour')clockDraftHour=(clockDraftHour+delta+24)%24;
- else clockDraftMinute=(clockDraftMinute+delta*CLOCK_MINUTE_STEP+60)%60;
- applyClockDraft();renderClockDial();
+clockFace.addEventListener('pointermove',e=>{
+ if(!clockDrag||e.pointerId!==clockDrag.id)return;
+ const pos=clockCoordinates(e);
+ if(Math.hypot(e.clientX-clockDrag.x,e.clientY-clockDrag.y)>CLOCK_TAP_THRESHOLD){
+  clockDrag.moved=true;const ring=clockRing();if(ring)ring.classList.add('dragging');
+ }
+ if(pos.radius<.18){clockDrag.centerCrossed=true;clockDrag.previous=pos.angle;return}
+ if(clockDrag.centerCrossed){clockDrag.previous=pos.angle;clockDrag.centerCrossed=false;return}
+ let delta=(pos.angle-clockDrag.previous+540)%360-180;
+ clockDrag.previous=pos.angle;
+ if(clockDrag.moved){
+  clockDrag.total+=delta;
+  const steps=Math.trunc(clockDrag.total/30);
+  if(steps){clockSetMinute(clockDrag.initial+steps*5)}
+ }
 });
-$('#clockHourValue').onchange=()=>{clockDraftHour=Number($('#clockHourValue').value);applyClockDraft();renderClockDial()};
-$('#clockMinuteValue').onclick=()=>{clockStage='minute';renderClockDial()};
+clockFace.addEventListener('pointerup',e=>clockStopDrag(e,false));
+clockFace.addEventListener('pointercancel',e=>clockStopDrag(e,true));
+clockFace.addEventListener('lostpointercapture',e=>clockStopDrag(e,true));
+clockFace.addEventListener('wheel',e=>{
+ const pos=clockCoordinates(e);if(pos.radius<.365)return;
+ e.preventDefault();
+ const now=Date.now();if(now-clockLastWheel>180)clockWheelTotal=0;clockLastWheel=now;
+ let delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+ if(e.deltaMode===1)delta*=16;if(e.deltaMode===2)delta*=100;
+ clockWheelTotal+=delta;
+ if(Math.abs(clockWheelTotal)>=35){
+  const steps=Math.trunc(clockWheelTotal/35);
+  clockSetMinute(clockMinute+steps*5);clockWheelTotal-=steps*35;
+ }
+},{passive:false});
+clockFace.addEventListener('keydown',e=>{
+ if(!['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].includes(e.key))return;
+ e.preventDefault();clockSetMinute(clockMinute+(['ArrowUp','ArrowRight'].includes(e.key)?5:-5));
+});
+$('#clockHourValue').remove();
+$('#clockMinuteValue').remove();
 selectClockTarget('start');
 function eventById(id){return events.find(x=>String(x.id)===String(id))}
 function showEventDetail(id,occurrence){let ev=eventById(id);if(!ev)return;detailEventId=id;detailOccurrence=occurrence||ev.date;$('#detailTitle').textContent=ev.title;$('#detailMeta').innerHTML=`<span>${detailOccurrence}</span><span>${ev.allDay?'終日':`${ev.start} – ${ev.end}${ev.endDayOffset?'（翌日）':''}`}</span><span class="tag-dot" style="${tagInline(ev.tag||'その他')}">${esc(ev.tag||'その他')}</span>${ev.repeat&&ev.repeat!=='none'?'<span>繰り返し</span>':''}`;$('#detailNote').textContent=ev.note||'';$('#detailNote').style.display=ev.note?'':'none';backdrop.classList.add('open');detailSheet.classList.add('open')}
