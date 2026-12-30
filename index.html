@@ -803,42 +803,6 @@ main{flex:1;min-width:0;padding:32px clamp(18px,4vw,54px);max-width:1600px;margi
 #eventSheet .event-inline-clock .clock-number.selected{box-shadow:0 2px 7px #356b5030}
 @media(max-width:420px){#eventSheet .event-inline-clock .clock-face{width:min(250px,76vw)}}
 
-/* Clear 24-hour selection grid for the hour stage */
-#eventSheet .event-inline-clock .clock-face.hour-grid-mode{width:100%;height:auto;aspect-ratio:auto;margin:8px auto 10px;padding:0;background:transparent;border:0;border-radius:0;touch-action:manipulation}
-#eventSheet .event-inline-clock .clock-face.hour-grid-mode:before{display:none}
-#eventSheet .event-inline-clock .clock-hour-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;width:100%}
-#eventSheet .event-inline-clock .clock-hour-option{min-width:0;min-height:40px;border:1px solid #DCE8DF;border-radius:10px;background:#fff;color:#40584A;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;cursor:pointer;touch-action:manipulation}
-#eventSheet .event-inline-clock .clock-hour-option.selected{background:#4D9872;border-color:#4D9872;color:#fff;box-shadow:0 2px 7px #356b5030}
-#eventSheet .event-inline-clock .clock-hour-option:focus-visible{outline:2px solid #356B50;outline-offset:2px}
-@media(max-width:420px){#eventSheet .event-inline-clock .clock-hour-grid{gap:6px}#eventSheet .event-inline-clock .clock-hour-option{min-height:42px;font-size:14px}}
-
-/* Compact hour picker paired with the minute clock dial */
-#eventSheet .event-inline-clock .clock-value select#clockHourValue{appearance:none;-webkit-appearance:none;min-width:66px;padding:3px 25px 3px 10px;border:1px solid #DCE6DE;border-radius:10px;background:#E5EEE7;color:#356B50;font-size:24px;font-weight:750;font-variant-numeric:tabular-nums;text-align:center;cursor:pointer}
-#eventSheet .event-inline-clock .clock-value select#clockHourValue:focus-visible{outline:2px solid #8DB99A;outline-offset:2px}
-#eventSheet .event-inline-clock .clock-value select#clockHourValue{background-image:linear-gradient(45deg,transparent 50%,#607268 50%),linear-gradient(135deg,#607268 50%,transparent 50%);background-position:calc(100% - 13px) 50%,calc(100% - 8px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
-
-
-#eventSheet .event-inline-clock-head{gap:8px}
-#eventSheet .event-inline-clock-head #eventClockReadout{display:none}
-#eventSheet .event-inline-clock-head #eventClockReset{margin-left:auto;width:30px;height:28px;border:0;border-radius:8px;background:#F1F3F8;color:#657087;font-size:19px;line-height:1;cursor:pointer}
-#eventSheet .event-inline-clock-head #eventClockReset:active{background:#E5EAF5}
-
-/* Integrated analog time picker: inner hours + draggable outer minutes */
-#eventSheet .event-inline-clock .clock-face.integrated-time-dial{width:min(300px,78vw);max-width:100%;height:auto;aspect-ratio:1;margin:8px auto 10px;border-radius:50%;position:relative;overflow:visible;background:radial-gradient(circle,#fff 0%,#fff 74%,#F0F3F9 74%,#F0F3F9 100%);border:1px solid #E5EAF2;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-#eventSheet .event-inline-clock .clock-face.integrated-time-dial:before{display:none}
-#eventSheet .event-inline-clock .clock-minute-ring{position:absolute;inset:0;border-radius:50%;touch-action:none;cursor:grab}
-#eventSheet .event-inline-clock .clock-minute-ring.dragging{cursor:grabbing}
-#eventSheet .event-inline-clock .clock-minute-tick{position:absolute;width:3px;height:3px;transform:translate(-50%,-50%);border-radius:50%;background:#C9D2E2;pointer-events:none}
-#eventSheet .event-inline-clock .clock-minute-label{position:absolute;transform:translate(-50%,-50%);width:35px;height:35px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#8992A3;font-size:12px;font-weight:600;pointer-events:none;padding:0}
-#eventSheet .event-inline-clock .clock-minute-label.selected{background:#4865ED;color:#fff;box-shadow:0 3px 10px #4865ED40}
-#eventSheet .event-inline-clock .clock-hour-layer{position:absolute;inset:0;pointer-events:none}
-#eventSheet .event-inline-clock .clock-hour-choice{position:absolute;transform:translate(-50%,-50%);width:12%;height:12%;min-width:34px;min-height:34px;border:0;border-radius:50%;background:transparent;color:#353846;font-size:19px;font-weight:550;pointer-events:auto;padding:0;touch-action:manipulation;transition:background .12s,color .12s}
-#eventSheet .event-inline-clock .clock-hour-choice.selected{background:#E9EDFF;color:#4663ED;font-weight:750}
-#eventSheet .event-inline-clock .clock-hour-choice:focus-visible,#eventSheet .event-inline-clock .clock-period-toggle:focus-visible{outline:2px solid #4663ED;outline-offset:2px}
-#eventSheet .event-inline-clock .clock-center-display{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;pointer-events:none}
-#eventSheet .event-inline-clock .clock-digital-time{font-size:clamp(25px,7vw,34px);font-weight:750;letter-spacing:-1.5px;line-height:1.1;color:#202B43;font-variant-numeric:tabular-nums;white-space:nowrap}
-#eventSheet .event-inline-clock .clock-period-toggle{pointer-events:auto;border:0;border-radius:8px;background:#F1F3F8;color:#555C71;padding:5px 11px;font-size:12px;font-weight:650;cursor:pointer;touch-action:manipulation}
-@media(max-width:420px){#eventSheet .event-inline-clock .clock-face.integrated-time-dial{width:min(300px,78vw)}#eventSheet .event-inline-clock .clock-minute-label{width:32px;height:32px;font-size:11px}#eventSheet .event-inline-clock .clock-hour-choice{font-size:17px}}
 </style>
 
 <style>
@@ -3593,7 +3557,7 @@ function clockPosition(el,angle,radius){
 }
 function clockTo24(){return (clockHour%12)+(clockPM?12:0)}
 function clockSync(){
- const h=clockTo24(),value=hm(h*60+clockMinute);
+ const h=clockTo24();
  if(activeClockTarget==='start')setEventStart(h*60+clockMinute,true);
  else setEventEnd(h*60+clockMinute);
  $('#eventClockReadout').textContent=clockPad(clockHour)+':'+clockPad(clockMinute);
@@ -3620,7 +3584,7 @@ function clockRender(){
  }
  for(let i=0;i<12;i++){
   const v=i*5,el=document.createElement('button');
-  el.type='button';el.className='clock-minute-label'+(clockMinute===v?' selected':'');
+  el.type='button';el.className='clock-minute-label'+(Math.round(clockMinute/5)*5%60===v?' selected':'');
   el.textContent=clockPad(v);el.setAttribute('aria-label',v+'分');
   clockPosition(el,i*30,43);
   el.addEventListener('click',()=>{clockMinute=v;clockApplyAndRender()});
@@ -3655,7 +3619,7 @@ function selectClockTarget(which){
  const id=which==='start'?'sheetEventStart':'sheetEventEnd';
  const [h,m]=($('#'+id).value||'09:00').split(':').map(Number);
  clockHour=h%12||12;clockPM=h>=12;
- clockMinute=Math.round(m/CLOCK_MINUTE_STEP)*CLOCK_MINUTE_STEP%60;
+ clockMinute=m;
  $('#eventClockTitle').textContent=which==='start'?'開始時間':'終了時間';
  $('#eventClockReadout').textContent=clockPad(clockHour)+':'+clockPad(clockMinute);
  clockRender();
@@ -3671,10 +3635,10 @@ function clockRefreshValues(){
  $('#eventClockReadout').textContent=clockPad(clockHour)+':'+clockPad(clockMinute);
  const ring=clockRing();
  if(ring){ring.setAttribute('aria-valuenow',String(clockMinute));ring.setAttribute('aria-valuetext',clockMinute+'分');}
- clockFace.querySelectorAll('.clock-minute-label').forEach((el,i)=>el.classList.toggle('selected',i*5===clockMinute));
+ clockFace.querySelectorAll('.clock-minute-label').forEach((el,i)=>el.classList.toggle('selected',i*5===Math.round(clockMinute/5)*5%60));
 }
 function clockSetMinute(next){
- const value=((next%60)+60)%60;
+ const value=((Math.round(next/CLOCK_MINUTE_STEP)*CLOCK_MINUTE_STEP%60)+60)%60;
  if(value===clockMinute)return;
  clockMinute=value;
  try{if(navigator.vibrate)navigator.vibrate(7)}catch(_){}
@@ -3711,8 +3675,8 @@ clockFace.addEventListener('pointermove',e=>{
  clockDrag.previous=pos.angle;
  if(clockDrag.moved){
   clockDrag.total+=delta;
-  const steps=Math.trunc(clockDrag.total/30);
-  if(steps){clockSetMinute(clockDrag.initial+steps*5)}
+  const next=Math.round((clockDrag.initial+clockDrag.total/6)/5)*5;
+  clockSetMinute(next);
  }
 });
 clockFace.addEventListener('pointerup',e=>clockStopDrag(e,false));
