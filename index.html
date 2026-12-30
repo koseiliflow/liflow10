@@ -3671,7 +3671,7 @@ eventClockFace.addEventListener('keydown',e=>{
  else clockDraftMinute=(clockDraftMinute+delta*CLOCK_MINUTE_STEP+60)%60;
  applyClockDraft();renderClockDial();
 });
-$('#clockHourValue').onchange=()=>{clockDraftHour=Number($('#clockHourValue').value);applyClockDraft()};
+$('#clockHourValue').onchange=()=>{clockDraftHour=Number($('#clockHourValue').value);applyClockDraft();renderClockDial()};
 $('#clockMinuteValue').onclick=()=>{clockStage='minute';renderClockDial()};
 selectClockTarget('start');
 function eventById(id){return events.find(x=>String(x.id)===String(id))}
