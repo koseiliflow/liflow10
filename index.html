@@ -3571,7 +3571,7 @@ function clockHandPoint(){
 }
 function renderClockDial(){
  const face=$('#eventClockFace');face.innerHTML='';
- face.setAttribute('role','group');
+ face.setAttribute('role','listbox');
  face.setAttribute('aria-label',clockStage==='hour'?'時刻の時を選択':'時刻の分を選択');
  face.setAttribute('tabindex','0');
  face.setAttribute('aria-describedby','eventClockReadout');
@@ -3595,9 +3595,9 @@ function renderClockDial(){
   b.className='clock-number'+(v===(clockStage==='hour'?clockDraftHour:clockDraftMinute)?' selected':'');
   b.textContent=String(v).padStart(2,'0');
   b.style.left=(50+radius*Math.cos(angle))+'%';b.style.top=(50+radius*Math.sin(angle))+'%';
-  b.setAttribute('role','button');
+  b.setAttribute('role','option');
   b.setAttribute('aria-label',clockStage==='hour'?v+'時':v+'分');
-  b.setAttribute('aria-pressed',String(v===(clockStage==='hour'?clockDraftHour:clockDraftMinute)));
+  b.setAttribute('aria-selected',String(v===(clockStage==='hour'?clockDraftHour:clockDraftMinute)));
   b.tabIndex=0;
   b.onclick=()=>{
    if(clockStage==='hour'){clockDraftHour=v;if(CLOCK_AUTO_ADVANCE)clockStage='minute'}
@@ -3621,6 +3621,7 @@ function clockHandlePointer(e){
 const eventClockFace=$('#eventClockFace');
 eventClockFace.style.touchAction='none';
 eventClockFace.addEventListener('pointerdown',e=>{
+ if(e.target.closest?.('.clock-number'))return;
  if(e.button!==undefined&&e.button!==0)return;
  clockPointerActive=true;eventClockFace.setPointerCapture?.(e.pointerId);
  clockHandlePointer(e);e.preventDefault();
