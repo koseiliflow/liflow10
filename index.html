@@ -3458,6 +3458,7 @@ let sheetEditingId=null, sheetEditingOccurrence=null, taskEditingId=null, detail
 const backdrop=$('#sheetBackdrop'), eventSheet=$('#eventSheet'), detailSheet=$('#detailSheet');
 const taskSheet=$('#taskSheet'),homeTaskDaySheet=$('#homeTaskDaySheet');
 function closeSheets(){backdrop.classList.remove('open');eventSheet.classList.remove('open');taskSheet.classList.remove('open');homeTaskDaySheet?.classList.remove('is-open');detailSheet.classList.remove('open');$('#settingsSheet')?.classList.remove('open');sheetEditingId=null;sheetEditingOccurrence=null;taskEditingId=null}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&backdrop.classList.contains('open')){closeSheets();e.preventDefault()}});
 function getTasksForHomeDate(dateKey){
  const planned=tasks.filter(t=>t.plannedDate===dateKey);
  const due=tasks.filter(t=>t.dueDate&&t.dueDate<=dateKey&&!t.done&&!planned.some(p=>String(p.id)===String(t.id)));
